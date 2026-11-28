@@ -57,7 +57,8 @@ public final class MainActivity extends Activity {
                         && path.matches("/[a-zA-Z0-9_./-]+") && !path.contains("..")) {
                     String mime = path.endsWith(".js") ? "application/javascript" :
                         path.endsWith(".css") ? "text/css" : path.endsWith(".ttf") ? "font/ttf" :
-                        path.endsWith(".webp") ? "image/webp" : path.endsWith(".svg") ? "image/svg+xml" : "text/html";
+                        path.endsWith(".woff2") ? "font/woff2" : path.endsWith(".webp") ? "image/webp" :
+                        path.endsWith(".svg") ? "image/svg+xml" : "text/html";
                     try { return new WebResourceResponse(mime, "UTF-8", getAssets().open(path.substring(1))); }
                     catch (IOException ignored) { }
                 }

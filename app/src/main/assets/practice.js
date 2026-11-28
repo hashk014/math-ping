@@ -1,6 +1,14 @@
 // One snapshot keeps the question, answer, deck and counters consistent across restarts.
 const practice = JSON.parse(localStorage.getItem('practice-v1') || 'null') ||
   {remaining:[], total:0, solved:0, session:null};
+// Extend an existing 1.2 deck without changing its current question or replaying old ones.
+if (!practice.hasAutomatismes) {
+  if(practice.remaining.length) {
+    for(const ex of Catalog.items.values()) if(!ex.archive) practice.remaining.push(ex.id);
+  }
+  practice.hasAutomatismes=true;
+  persistPractice();
+}
 
 function persistPractice() {
   localStorage.setItem('practice-v1', JSON.stringify(practice));

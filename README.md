@@ -20,6 +20,8 @@ Chaque jour, Math-Ping propose une question du concours Geipi Polytech. L’appl
 | 2026 | 51 |
 | **Total** | **294** |
 
+La banque comprend aussi **96 automatismes originaux**, répartis en 24 méthodes avec quatre variantes chacune. Le défi du jour et la révision libre puisent dans les 390 questions. Les formules LaTeX utilisent KaTeX 0.19.1 et ses polices embarquées pour fonctionner hors ligne.
+
 Les six sujets couvrent le QCM de maths et la spécialité pour les sessions qui les distinguent. Chaque fiche contient une consigne adaptée au téléphone, les données utiles, la référence, la page originale et un corrigé rédigé pour Math-Ping. Les repères qui introduisent plusieurs sous-questions comptent une fois par sous-question à résoudre. La bibliothèque permet de parcourir les sessions et de consulter leurs corrigés. [Annales et corrigés du concours](https://www.geipi-polytech.org/annales-du-concours-geipi-polytech/)
 
 - **Défi du jour.** Un défi commencé garde son identité et son brouillon, même après minuit. Les jours d’absence ne consomment aucune question. Les questions commencées sont réservées. Quand toutes ont été distribuées, les défis en attente doivent être terminés pour ouvrir le tour suivant. La lecture libre de la bibliothèque laisse le parcours quotidien intact.

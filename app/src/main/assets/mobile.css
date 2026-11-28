@@ -1,6 +1,13 @@
 /* Phone first. All dimensions can grow with Android font scaling. */
 :root{--safe-bottom:env(safe-area-inset-bottom,0px)}
 body{overflow-wrap:break-word}
+.math-run{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;padding:.2em .04em;line-height:normal;letter-spacing:normal;white-space:nowrap}
+.math-run .katex{font-size:1.08em}
+.problem h2{font-size:clamp(1.12rem,4.6vw,1.4rem);line-height:1.55}
+.problem p:empty{display:none}
+.solution strong{max-width:100%}
+.archive-list button>span{min-width:0}
+.problem h2.math-statement{padding:15px 10px;text-align:center;border:1px solid #d1ddf2;border-radius:12px;background:#f2f6ff;color:#172e61;font-size:clamp(1.2rem,5vw,1.55rem)}
 .practice-entry{background:#eff5dd;border:1px solid #d9e5bd;border-radius:14px;padding:12px 14px;margin:12px 0}
 .practice-entry i{background:#dceab9;color:#34501b}
 .session-count{line-height:1.5;color:var(--muted)}

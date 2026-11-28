@@ -44,6 +44,11 @@ public class DailyFlowTest {
         try {
             waitFor("!!document.querySelector('[data-act=start]')");
             assertWebViewInsideSystemBars();
+            js("document.querySelector('#nav [data-go=library]').click(); document.querySelector('[data-paper=\"2026-I-A\"]').click()");
+            waitFor("!!document.querySelector('.math-statement .mfrac') && !!document.querySelector('.problem math')");
+            js("document.fonts.ready.then(()=>window.localMathFonts=[...document.fonts].some(f=>f.family.includes('KaTeX') && f.status==='loaded'))");
+            waitFor("window.localMathFonts===true");
+            js("document.querySelector('#nav [data-go=home]').click()");
             js("document.querySelector('[data-act=practice]').click()");
             waitFor("screen==='practice' && !!document.querySelector('#form')");
             js("window.firstPracticeId=practice.session.item.id; document.querySelector('[data-act=ask-correction]').click(); document.querySelector('[data-act=reveal]').click()");

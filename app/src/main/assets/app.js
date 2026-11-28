@@ -65,7 +65,7 @@ function home() {
   const active=conf.enabled && conf.permitted;
   const previous=unfinished();
   return '<div class="page-date">'+icon('calendar',15)+cap(fullDate(day))+'</div><h1>Le défi du jour</h1>'+
-    '<article class="hero"><div class="figure"><span class="figure-label">'+icon('mark',13)+(ex.archive?' Annale '+ex.source.slice(0,4):' Geipi Polytech')+'</span><span class="figure-no">'+day.slice(8)+' / '+day.slice(5,7)+'</span></div><div class="hero-body"><div class="topic"><i></i>'+ex.topic+'</div><h2>'+ex.title+'</h2><div class="facts"><span>'+icon('calc',15)+'Sans calculatrice</span><span>'+icon('time',16)+'Sans chrono</span></div><button class="primary" data-act="start">'+(done?'Revoir mon défi':'Commencer le défi')+icon(done?'book':'arrow',19)+'</button></div></article>'+
+    '<article class="hero"><div class="figure"><span class="figure-label">'+icon('mark',13)+(ex.archive?' Annale '+ex.source.slice(0,4):' Automatisme')+'</span><span class="figure-no">'+day.slice(8)+' / '+day.slice(5,7)+'</span></div><div class="hero-body"><div class="topic"><i></i>'+ex.topic+'</div><h2>'+ex.title+'</h2><div class="facts"><span>'+icon('calc',15)+'Sans calculatrice</span><span>'+icon('time',16)+'Sans chrono</span></div><button class="primary" data-act="start">'+(done?'Revoir mon défi':'Commencer le défi')+icon(done?'book':'arrow',19)+'</button></div></article>'+
     (previous?'<button class="board-btn" data-act="resume">'+icon('pen',18)+'Reprendre le défi du '+dateText(previous,{day:'numeric',month:'long'})+icon('right',16)+'</button>':'')+
     practiceEntry()+week()+progressCard()+'<button class="settings-row" data-go="reminders"><i>'+icon('bell',20)+'</i><span><strong>Rappel quotidien</strong><small>'+(active?'Vers '+Core.pad(conf.hour)+' h '+Core.pad(conf.minute):'Choisir mon heure')+'</small></span>'+icon('right',17)+'</button>';
 }
@@ -91,8 +91,8 @@ function changeReminder(enabled,hour,minute) {
   else { localStorage.setItem('settings-v1',JSON.stringify({enabled,hour,minute,permitted:true})); render(); }
 }
 function questionBlock(ex) {
-  const tag=ex.id?ex.year+' · '+ex.ref+' · '+ex.topic:ex.topic;
-  return '<div class="topic"><i></i>'+esc(tag)+'</div><h1 class="exercise-title">'+esc(ex.title)+'</h1><section class="problem"><p>'+esc(ex.lead)+'</p>'+(ex.formula?'<div class="formula">'+esc(ex.formula)+'</div>':'')+figure(ex)+'<h2>'+esc(ex.ask)+'</h2></section>'+originalPage(ex);
+  const tag=ex.id?(ex.archive?ex.year:'Automatisme')+' · '+ex.ref+' · '+ex.topic:ex.topic;
+  return '<div class="topic"><i></i>'+esc(tag)+'</div><h1 class="exercise-title">'+esc(ex.title)+'</h1><section class="problem"><p>'+mathText(ex.lead)+'</p>'+(ex.formula?'<div class="formula">'+mathText(ex.formula)+'</div>':'')+figure(ex)+questionHeading(ex.ask)+'</section>'+originalPage(ex);
 }
 function exercise() {
   const ex=currentExercise(), d=draft();
@@ -105,7 +105,7 @@ let returnPage='home';
 function result() {
   const ex=exerciseFor(reviewed), item=historyDays[reviewed], solved=item.status==='solved';
   return '<div class="result-banner '+(solved?'success':'guided')+'">'+icon(solved?'check':'book',21)+'<b>'+(solved?'Défi résolu !':'Défi travaillé avec le corrigé')+'</b></div>'+questionBlock(ex)+
-    (localStorage.getItem('writing:'+reviewed)?'<section class="written-review"><h2>Ta réponse</h2><p>'+esc(localStorage.getItem('writing:'+reviewed))+'</p></section>':'')+correction(ex)+'<p class="note">'+(ex.archive?'Sujet':'Inspiration')+' · Geipi Polytech '+esc(ex.source)+'</p>'+practiceEntry()+'<button class="primary" data-go="stats">Voir mes statistiques'+icon('stats',18)+'</button>';
+    (localStorage.getItem('writing:'+reviewed)?'<section class="written-review"><h2>Ta réponse</h2><p>'+esc(localStorage.getItem('writing:'+reviewed))+'</p></section>':'')+correction(ex)+'<p class="note">'+(ex.archive?'Sujet · Geipi Polytech ':'')+esc(ex.source)+'</p>'+practiceEntry()+'<button class="primary" data-go="stats">Voir mes statistiques'+icon('stats',18)+'</button>';
 }
 function render() {
   const isTask=screen==='exercise'||screen==='result'||practicing();
@@ -114,7 +114,7 @@ function render() {
   $('#main').innerHTML=({home,library,stats:statsPage,reminders,exercise,result,practice:exercise,practiceResult}[screen])();
   $('#nav').hidden=isTask; $('#nav').innerHTML=isTask?'':navigation();
   $('#main').classList.toggle('task',isTask);
-  if(screen==='library' && $('#session-year')) $('#session-year').onchange=e=>{libraryYear=Number(e.target.value);render();};
+  if(screen==='library' && $('#session-year')) $('#session-year').onchange=e=>{libraryYear=e.target.value==='auto'?'auto':Number(e.target.value);render();};
   if(screen==='reminders') {
     $('#toggle').onclick=()=>{const c=settings();changeReminder(!(c.enabled&&c.permitted),c.hour,c.minute);};
     $('#hour').onchange=e=>{if(!e.target.value)return;const [h,m]=e.target.value.split(':').map(Number);changeReminder(settings().enabled,h,m);};
