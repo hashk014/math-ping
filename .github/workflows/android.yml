@@ -41,7 +41,11 @@ jobs:
           script: |
             adb shell wm size 1080x2340
             adb shell wm density 420
-            ./gradlew connectedDebugAndroidTest
+            ./gradlew assembleDebug -PreleaseVersion=9.99.99
+            mkdir -p "$RUNNER_TEMP/update-fixtures"
+            cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/update-fixtures/newer.apk"
+            ./gradlew connectedDebugAndroidTest -PupdateFixtureDir="$RUNNER_TEMP/update-fixtures"
+            python3 tests/install-update.py
       - uses: actions/upload-artifact@v4
         with:
           name: math-ping-debug
@@ -80,13 +84,15 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk Math-Ping.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs Math-Ping.apk
           sha256sum Math-Ping.apk > SHA256SUMS.txt
+          jq -n --arg version "${GITHUB_REF_NAME#v}" --arg sha256 "$(cut -d ' ' -f1 SHA256SUMS.txt)" \
+            --argjson size "$(stat -c%s Math-Ping.apk)" '{version:$version,sha256:$sha256,size:$size}' > update.json
       - name: Joindre l’APK à la release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release create "$GITHUB_REF_NAME" --verify-tag --title "Math-Ping ${GITHUB_REF_NAME#v}" --generate-notes Math-Ping.apk SHA256SUMS.txt
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "Math-Ping ${GITHUB_REF_NAME#v}" --generate-notes Math-Ping.apk SHA256SUMS.txt update.json
           else
-            gh release upload "$GITHUB_REF_NAME" Math-Ping.apk SHA256SUMS.txt --clobber
+            gh release upload "$GITHUB_REF_NAME" Math-Ping.apk SHA256SUMS.txt update.json --clobber
           fi
 

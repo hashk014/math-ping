@@ -29,7 +29,7 @@ Les six sujets couvrent le QCM de maths et la spécialité pour les sessions qui
 - **Révision libre.** Depuis l’accueil ou le corrigé du défi, lance une session et enchaîne autant de questions que tu veux. Reviens en arrière pour la reprendre plus tard. Chaque question a son brouillon et son corrigé. Les statistiques de révision sont comptées séparément de la série quotidienne.
 - **Brouillon.** Écrire avec un doigt ou un stylet, pincer et déplacer avec deux doigts, ou utiliser les boutons de zoom et le mode déplacement. Toucher le pourcentage ramène à l’origine. Les traits vectoriels sont stockés dans IndexedDB ; la précision locale reste indépendante du niveau de zoom.
 - **Notifications.** Activer le ping dans Rappels et choisir son heure. Math-Ping prévoit le ping quotidien et, si le défi reste ouvert, des relances après 1 h et 2 h 30 dans la limite de 22 h. Android peut différer leur livraison. Une validation supprime la notification visible et les relances restantes.
-- **Mises à jour.** L’historique de la version 1.0, les réponses en cours et les anciens brouillons restent lisibles.
+- **Mises à jour Wi-Fi.** À partir de la version 1.4, Math-Ping vérifie les releases sur une connexion Wi-Fi directe avec accès Internet, à l’ouverture, à la reconnexion et périodiquement en arrière-plan (environ toutes les six heures selon Android). Le téléchargement reste lié à ce réseau. La vérification attend si le réseau par défaut est mobile, captif ou passe par un VPN. Une fois la taille, l’empreinte SHA-256, la version, le nom du paquet et sa signature vérifiés, le bouton **Installer** apparaît sur l’accueil. Android demande confirmation et, la première fois, peut demander d’autoriser Math-Ping à installer des applications. Installe la version 1.4 par-dessus une version antérieure pour activer ce mécanisme et conserver ta progression.
 
 Les questions sont regroupées par session dans [la banque](app/src/main/assets/bank). Le [sélecteur du défi](app/src/main/assets/catalog.js) utilise des identifiants stables. Les illustrations de Ping et l’icône du lanceur ont été créées avec le générateur d’images.
 
@@ -47,7 +47,7 @@ Sous Windows, utiliser `gradlew.bat`. L’APK de développement est générée d
 
 ## Publier une version
 
-Pousser un tag au format `vMAJEUR.MINEUR.CORRECTIF`, par exemple `v1.0.1`, ou publier une release GitHub portant ce tag. [GitHub Actions](.github/workflows/android.yml) exécute les tests, vérifie le parcours quotidien sur un émulateur Android 15, compile l’APK de production, vérifie sa signature et joint `Math-Ping.apk` et `SHA256SUMS.txt` à la release. Le nom du tag détermine la version Android. Les pushes sur `main` et les pull requests compilent l’APK de développement.
+Pousser un tag au format `vMAJEUR.MINEUR.CORRECTIF`, par exemple `v1.0.1`, ou publier une release GitHub portant ce tag. [GitHub Actions](.github/workflows/android.yml) exécute les tests, vérifie le parcours quotidien sur un émulateur Android 15, compile l’APK de production, vérifie sa signature et joint `Math-Ping.apk`, `SHA256SUMS.txt` et le manifeste de mise à jour `update.json` à la release. Le nom du tag détermine la version Android. Les pushes sur `main` et les pull requests compilent l’APK de développement.
 
 Le dépôt utilise deux secrets Actions pour signer chaque mise à jour avec la même clé.
 

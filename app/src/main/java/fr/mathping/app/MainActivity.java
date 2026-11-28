@@ -8,6 +8,12 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.Uri;
+import android.content.ActivityNotFoundException;
+import android.widget.Toast;
 import android.view.WindowInsets;
 import android.webkit.*;
 import android.widget.FrameLayout;
@@ -19,13 +25,24 @@ public final class MainActivity extends Activity {
     private WebView web;
     private boolean ready;
     private boolean openDaily;
+    private boolean awaitingInstallPermission;
+    private final ConnectivityManager.NetworkCallback wifiChanges = new ConnectivityManager.NetworkCallback() {
+        @Override public void onCapabilitiesChanged(Network network, NetworkCapabilities caps) {
+            if (AppUpdates.usableWifi(caps)) AppUpdates.checkAsync(MainActivity.this,()->false,null);
+        }
+    };
+    private final SharedPreferences.OnSharedPreferenceChangeListener updateChanges = (store,key)->{
+        if (AppUpdates.READY.equals(key) && ready) web.evaluateJavascript("window.refreshUpdate?.()",null);
+    };
     private static final String HOST = "app.mathping.local";
     private static final String HOME_URL = "https://" + HOST + "/index.html";
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        awaitingInstallPermission=state!=null && state.getBoolean("awaitingInstallPermission");
         Reminder.channel(this);
         Reminder.restoreIfNeeded(this);
+        UpdateJob.schedule(this);
         openDaily = "fr.mathping.app.DAILY".equals(getIntent().getAction());
         web = new WebView(this);
         FrameLayout viewport = new FrameLayout(this);
@@ -82,7 +99,46 @@ public final class MainActivity extends Activity {
         openDaily = "fr.mathping.app.DAILY".equals(intent.getAction());
         refresh();
     }
-    @Override protected void onResume() { super.onResume(); refresh(); }
+    @Override protected void onStart() {
+        super.onStart();
+        AppUpdates.prefs(this).registerOnSharedPreferenceChangeListener(updateChanges);
+        getSystemService(ConnectivityManager.class).registerDefaultNetworkCallback(wifiChanges);
+        AppUpdates.checkAsync(this,()->false,null);
+    }
+    @Override protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putBoolean("awaitingInstallPermission",awaitingInstallPermission);
+    }
+    @Override protected void onStop() {
+        getSystemService(ConnectivityManager.class).unregisterNetworkCallback(wifiChanges);
+        AppUpdates.prefs(this).unregisterOnSharedPreferenceChangeListener(updateChanges);
+        super.onStop();
+    }
+    @Override protected void onResume() {
+        super.onResume();
+        refresh();
+        if (awaitingInstallPermission) {
+            awaitingInstallPermission=false;
+            if (getPackageManager().canRequestPackageInstalls()) installUpdate();
+        }
+    }
+    private void installUpdate() {
+        String version=AppUpdates.ready(this);
+        if (version.isEmpty()) return;
+        try {
+            if (!getPackageManager().canRequestPackageInstalls()) {
+                awaitingInstallPermission=true;
+                startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+getPackageName())));
+                return;
+            }
+            Uri file=UpdateFileProvider.getUriForFile(this,getPackageName()+".updates",AppUpdates.apk(this,version));
+            startActivity(new Intent(Intent.ACTION_INSTALL_PACKAGE).setData(file)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+        } catch (ActivityNotFoundException | SecurityException e) {
+            awaitingInstallPermission=false;
+            Toast.makeText(this,"Android ne peut pas ouvrir l’installation de la mise à jour.",Toast.LENGTH_LONG).show();
+        }
+    }
     @Override public void onBackPressed() {
         web.evaluateJavascript("window.goBack ? window.goBack() : false", handled -> {
             if (!"true".equals(handled)) super.onBackPressed();
@@ -99,6 +155,8 @@ public final class MainActivity extends Activity {
     }
     private final class Bridge {
         private final SharedPreferences prefs = Reminder.prefs(MainActivity.this);
+        @JavascriptInterface public String updateVersion() { return AppUpdates.ready(MainActivity.this); }
+        @JavascriptInterface public void installReadyUpdate() { runOnUiThread(MainActivity.this::installUpdate); }
         @JavascriptInterface public String history() {
             JSONObject all = new JSONObject();
             prefs.getAll().forEach((k,v) -> {

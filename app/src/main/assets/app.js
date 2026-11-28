@@ -107,7 +107,13 @@ function result() {
   return '<div class="result-banner '+(solved?'success':'guided')+'">'+icon(solved?'check':'book',21)+'<b>'+(solved?'Défi résolu !':'Défi travaillé avec le corrigé')+'</b></div>'+questionBlock(ex)+
     (localStorage.getItem('writing:'+reviewed)?'<section class="written-review"><h2>Ta réponse</h2><p>'+esc(localStorage.getItem('writing:'+reviewed))+'</p></section>':'')+correction(ex)+'<p class="note">'+(ex.archive?'Sujet · Geipi Polytech ':'')+esc(ex.source)+'</p>'+practiceEntry()+'<button class="primary" data-go="stats">Voir mes statistiques'+icon('stats',18)+'</button>';
 }
+function refreshUpdate() {
+  const version=screen==='home' ? native?.updateVersion?.() : '';
+  $('#app-update').hidden=!version;
+  if(version) $('#app-update-version').textContent='Math-Ping '+version+' · Téléchargée en Wi-Fi';
+}
 function render() {
+  refreshUpdate();
   const isTask=screen==='exercise'||screen==='result'||practicing();
   $('#header').innerHTML=isTask?'<button class="round" data-act="back" aria-label="Retour">'+icon('left',20)+'</button><b>'+(practicing()?'Révision libre · '+(practice.session.count+(screen==='practice'?1:0)):cap(fullDate(reviewed)))+'</b><span class="header-spacer"></span>':header(Core.stats(historyDays,day));
   $('#header').className=isTask?'task-head':'';
@@ -156,6 +162,7 @@ document.addEventListener('click',e=>{
   if(btn.dataset.month){const d=Core.local(calendar+'-01');d.setMonth(d.getMonth()+Number(btn.dataset.month));calendar=Core.key(d).slice(0,7);render();return;}
   if(btn.dataset.key){const f=$('#answer');f.setRangeText(btn.dataset.key,f.selectionStart,f.selectionEnd,'end');f.dispatchEvent(new Event('input'));f.focus();return;}
   switch(btn.dataset.act){
+    case 'install-update': native?.installReadyUpdate?.();break;
     case 'library-back': libraryId=null;navTo('library');break;
     case 'practice': startPractice();break;
     case 'practice-next': startPractice(true);break;
