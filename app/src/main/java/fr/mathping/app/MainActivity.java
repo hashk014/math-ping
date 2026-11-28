@@ -1,0 +1,138 @@
+package fr.mathping.app;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.view.View;
+import android.view.WindowInsets;
+import android.webkit.*;
+import java.io.IOException;
+import java.time.LocalDate;
+import org.json.JSONObject;
+
+public final class MainActivity extends Activity {
+    private WebView web;
+    private boolean ready;
+    private boolean openDaily;
+    private static final String HOST = "app.mathping.local";
+
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        Reminder.channel(this);
+        openDaily = "fr.mathping.app.DAILY".equals(getIntent().getAction());
+        web = new WebView(this);
+        setContentView(web);
+        if (Build.VERSION.SDK_INT >= 35) {
+            web.setOnApplyWindowInsetsListener((v, insets) -> {
+                android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                return WindowInsets.CONSUMED;
+            });
+        }
+        WebSettings settings = web.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
+        web.addJavascriptInterface(new Bridge(), "MathPing");
+        web.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) { return true; }
+            @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                String path = r.getUrl().getPath();
+                if (HOST.equals(r.getUrl().getHost()) && "https".equals(r.getUrl().getScheme()) && path != null
+                        && path.matches("/[a-zA-Z0-9_./-]+") && !path.contains("..")) {
+                    String mime = path.endsWith(".js") ? "application/javascript" :
+                        path.endsWith(".css") ? "text/css" : path.endsWith(".ttf") ? "font/ttf" :
+                        path.endsWith(".svg") ? "image/svg+xml" : "text/html";
+                    try { return new WebResourceResponse(mime, "UTF-8", getAssets().open(path.substring(1))); }
+                    catch (IOException ignored) { }
+                }
+                return new WebResourceResponse("text/plain", "UTF-8", 404, "Missing", null, null);
+            }
+            @Override public void onPageFinished(WebView v, String url) {
+                ready = true;
+                refresh();
+            }
+        });
+        web.loadUrl("https://" + HOST + "/index.html");
+    }
+    private void refresh() {
+        if (!ready) return;
+        String command = openDaily ? "window.openDaily?.()" : "window.refreshDay?.()";
+        openDaily = false;
+        web.evaluateJavascript(command, null);
+    }
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        openDaily = "fr.mathping.app.DAILY".equals(intent.getAction());
+        refresh();
+    }
+    @Override protected void onResume() { super.onResume(); refresh(); }
+    @Override public void onBackPressed() {
+        web.evaluateJavascript("window.goBack ? window.goBack() : false", handled -> {
+            if (!"true".equals(handled)) super.onBackPressed();
+        });
+    }
+    @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(code, permissions, results);
+        if (code == 7) {
+            boolean granted = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
+            Reminder.prefs(this).edit().putBoolean("enabled", granted).apply();
+            Reminder.schedule(this);
+            refresh();
+        }
+    }
+    private final class Bridge {
+        private final SharedPreferences prefs = Reminder.prefs(MainActivity.this);
+        @JavascriptInterface public String history() {
+            JSONObject all = new JSONObject();
+            prefs.getAll().forEach((k,v) -> {
+                if (k.startsWith("day:")) {
+                    try { all.put(k.substring(4), new JSONObject((String)v)); }
+                    catch (org.json.JSONException ignored) { }
+                }
+            });
+            return all.toString();
+        }
+        @JavascriptInterface public boolean finish(String day, String status, int attempts) {
+            if (!LocalDate.now().toString().equals(day) || !(status.equals("solved") || status.equals("guided"))) return false;
+            if (!prefs.contains("day:" + day)) {
+                String entry = "{\"status\":\"" + status + "\",\"attempts\":" + Math.max(0, attempts) + "}";
+                if (!prefs.edit().putString("day:" + day, entry).commit()) return false;
+            }
+            Reminder.cancelVisible(MainActivity.this);
+            return true;
+        }
+        @JavascriptInterface public String settings() {
+            return "{\"enabled\":" + prefs.getBoolean("enabled", false) + ",\"permitted\":" + Reminder.permitted(MainActivity.this)
+                + ",\"hour\":" + prefs.getInt("hour", 18) + ",\"minute\":" + prefs.getInt("minute", 30) + "}";
+        }
+        @JavascriptInterface public void configure(boolean enable, int hour, int minute) {
+            if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return;
+            runOnUiThread(() -> {
+                prefs.edit().putInt("hour", hour).putInt("minute", minute).apply();
+                if (enable && !Reminder.permitted(MainActivity.this)) {
+                    if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                            && (!prefs.getBoolean("asked", false) || shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS))) {
+                        prefs.edit().putBoolean("asked", true).apply();
+                        requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7);
+                        return;
+                    }
+                    prefs.edit().putBoolean("enabled", true).apply();
+                    Reminder.schedule(MainActivity.this);
+                    startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
+                    return;
+                }
+                prefs.edit().putBoolean("enabled", enable).apply();
+                Reminder.schedule(MainActivity.this);
+                refresh();
+            });
+        }
+    }
+}
+

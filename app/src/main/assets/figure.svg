@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 175" fill="none">
+<defs>
+  <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" stroke="#b9ceff" stroke-opacity=".16" stroke-width=".65"/></pattern>
+  <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0V5" stroke="#d8ff9f" stroke-opacity=".4"/></pattern>
+  <radialGradient id="sky"><stop stop-color="#4064dd"/><stop offset="1" stop-color="#243fa3"/></radialGradient>
+</defs>
+<path fill="url(#sky)" d="M0 0h420v175H0z"/><path fill="url(#grid)" d="M0 0h420v175H0z"/>
+<g stroke="#a1b7ff" stroke-width=".8" opacity=".65">
+  <path d="m65 131 286-76m-248-8 218 99M212 158V19" stroke-dasharray="3 4"/>
+  <ellipse cx="210" cy="95" rx="107" ry="36" transform="rotate(-15 210 95)"/>
+  <ellipse cx="210" cy="95" rx="135" ry="45" transform="rotate(-15 210 95)" stroke-dasharray="2 6"/>
+</g>
+<g stroke-linejoin="round" stroke-width="1.5" stroke="#e4efcc">
+  <path d="m210 16-64 74 47 62 75-72Z" fill="#3d66d8"/>
+  <path d="m210 16-17 83-47-9Z" fill="#a9d9df"/>
+  <path d="m210 16 58 64-75 19Z" fill="#e1f8ac"/>
+  <path d="m146 90 47 9v53Z" fill="#5273c9"/>
+  <path d="m193 99 75-19-75 72Z" fill="#90b8c3"/>
+  <path d="m193 99 75-19-75 72Z" fill="url(#hatch)"/>
+</g>
+<g fill="#f0ffd0"><circle cx="210" cy="16" r="2.6"/><circle cx="146" cy="90" r="2.6"/><circle cx="268" cy="80" r="2.6"/><circle cx="193" cy="99" r="2.6"/><circle cx="193" cy="152" r="2.6"/></g>
+<path d="m225 37 27-17h40m-128 85-26 19h-25" stroke="#c5d5ff" stroke-width=".8"/>
+<g fill="#dbe6ff" font-family="Georgia,serif" font-style="italic" font-size="12"><text x="297" y="23">S</text><text x="100" y="128">A</text><text x="275" y="83">B</text><text x="200" y="163">C</text></g>
+<g stroke="#d9efab" stroke-linecap="round"><path d="M90 54h8m-4-4v8m225 53h7m-3.5-3.5v7"/><circle cx="123" cy="54" r="2" fill="#d9efab"/><circle cx="310" cy="87" r="2" fill="#d9efab"/></g>
+</svg>

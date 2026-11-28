@@ -1,0 +1,43 @@
+plugins {
+    id 'com.android.application' version '8.7.3'
+}
+
+def releaseName = providers.gradleProperty('releaseVersion').getOrElse('1.0.0')
+def numbers = releaseName.tokenize('.').collect { it as int }
+if (numbers.size() != 3 || numbers[1] > 99 || numbers[2] > 99) {
+    throw new GradleException('Version attendue : majeur.mineur.correctif, avec mineur et correctif de 0 à 99.')
+}
+
+android {
+    namespace 'fr.mathping.app'
+    compileSdk 35
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    defaultConfig {
+        applicationId 'fr.mathping.app'
+        minSdk 26
+        targetSdk 35
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        versionCode numbers[0] * 10000 + numbers[1] * 100 + numbers[2]
+        versionName releaseName
+    }
+    if (System.getenv('MATHPING_STORE')) {
+        signingConfigs {
+            production {
+                storeFile file(System.getenv('MATHPING_STORE'))
+                storePassword System.getenv('MATHPING_PASSWORD')
+                keyAlias 'mathping'
+                keyPassword System.getenv('MATHPING_PASSWORD')
+            }
+        }
+        buildTypes.release.signingConfig signingConfigs.production
+    }
+}
+
+dependencies {
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+}
+
