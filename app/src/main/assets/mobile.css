@@ -1,6 +1,9 @@
 /* Phone first. All dimensions can grow with Android font scaling. */
 :root{--safe-bottom:env(safe-area-inset-bottom,0px)}
 body{overflow-wrap:break-word}
+.practice-entry{background:#eff5dd;border:1px solid #d9e5bd;border-radius:14px;padding:12px 14px;margin:12px 0}
+.practice-entry i{background:#dceab9;color:#34501b}
+.session-count{line-height:1.5;color:var(--muted)}
 #shell,main,.hero,.hero-body,.problem,.calendar,.prefs,.prefs>div,.prefs label,.solution strong{min-width:0}
 .wordmark img{width:36px;height:36px;border-radius:11px;object-fit:cover}
 .figure{height:clamp(174px,48vw,255px);background:#0a36ad url(ping.webp) center 3%/cover no-repeat}

@@ -8,9 +8,9 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
-import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.*;
+import android.widget.FrameLayout;
 import java.io.IOException;
 import java.time.LocalDate;
 import org.json.JSONObject;
@@ -28,14 +28,19 @@ public final class MainActivity extends Activity {
         Reminder.restoreIfNeeded(this);
         openDaily = "fr.mathping.app.DAILY".equals(getIntent().getAction());
         web = new WebView(this);
-        setContentView(web);
-        if (Build.VERSION.SDK_INT >= 35) {
-            web.setOnApplyWindowInsetsListener((v, insets) -> {
+        FrameLayout viewport = new FrameLayout(this);
+        viewport.addView(web);
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+            // Size the WebView itself so fixed HTML headers and sheets stay inside the safe area.
+            viewport.setOnApplyWindowInsetsListener((v, insets) -> {
                 android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
                 v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
                 return WindowInsets.CONSUMED;
             });
         }
+        setContentView(viewport);
+        viewport.requestApplyInsets();
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);

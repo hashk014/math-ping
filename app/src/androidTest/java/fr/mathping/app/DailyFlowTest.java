@@ -43,6 +43,17 @@ public class DailyFlowTest {
         MainActivity activity = launch(c);
         try {
             waitFor("!!document.querySelector('[data-act=start]')");
+            assertWebViewInsideSystemBars();
+            js("document.querySelector('[data-act=practice]').click()");
+            waitFor("screen==='practice' && !!document.querySelector('#form')");
+            js("window.firstPracticeId=practice.session.item.id; document.querySelector('[data-act=ask-correction]').click(); document.querySelector('[data-act=reveal]').click()");
+            waitFor("screen==='practiceResult' && !!document.querySelector('.solution')");
+            js("document.querySelector('[data-act=practice-next]').click()");
+            waitFor("screen==='practice' && practice.session.item.id!==window.firstPracticeId && !historyDays[day]");
+            js("document.querySelector('[data-act=board]').click()");
+            waitFor("!!document.querySelector('canvas')");
+            assertWebViewInsideSystemBars();
+            js("goBack(); goBack()");
             js("document.querySelector('[data-act=start]').click()");
             waitFor("!!document.querySelector('#form')");
             js("document.querySelector('[data-act=board]').click()");
@@ -92,9 +103,23 @@ public class DailyFlowTest {
             new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         instrumentation.runOnMainSync(() -> {
             ViewGroup root = a.findViewById(android.R.id.content);
-            web = (WebView) root.getChildAt(0);
+            web = (WebView) ((ViewGroup)root.getChildAt(0)).getChildAt(0);
         });
         return a;
+    }
+    private void assertWebViewInsideSystemBars() {
+        if (android.os.Build.VERSION.SDK_INT < 30) return;
+        instrumentation.runOnMainSync(() -> {
+            android.view.WindowInsets insets = web.getRootWindowInsets();
+            android.graphics.Insets bars = insets.getInsets(android.view.WindowInsets.Type.systemBars()
+                | android.view.WindowInsets.Type.displayCutout());
+            int[] origin = new int[2];
+            web.getLocationInWindow(origin);
+            assertTrue("The test device must show its status bar", bars.top > 0);
+            assertTrue("Web content overlaps the status bar", origin[1] >= bars.top);
+            assertTrue("Web content overlaps the navigation bar",
+                origin[1]+web.getHeight() <= web.getRootView().getHeight()-bars.bottom);
+        });
     }
     private void awaitNotification(NotificationManager manager, boolean expected) {
         long end = SystemClock.elapsedRealtime() + 5000;

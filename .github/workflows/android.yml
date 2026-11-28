@@ -38,7 +38,10 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
-          script: ./gradlew connectedDebugAndroidTest
+          script: |
+            adb shell wm size 1080x2340
+            adb shell wm density 420
+            ./gradlew connectedDebugAndroidTest
       - uses: actions/upload-artifact@v4
         with:
           name: math-ping-debug

@@ -2,7 +2,7 @@ plugins {
     id 'com.android.application' version '8.7.3'
 }
 
-def releaseName = providers.gradleProperty('releaseVersion').getOrElse('1.1.0')
+def releaseName = providers.gradleProperty('releaseVersion').getOrElse('1.2.0')
 def numbers = releaseName.tokenize('.').collect { it as int }
 if (numbers.size() != 3 || numbers[1] > 99 || numbers[2] > 99) {
     throw new GradleException('Version attendue : majeur.mineur.correctif, avec mineur et correctif de 0 à 99.')
