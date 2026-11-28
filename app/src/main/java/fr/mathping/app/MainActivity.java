@@ -20,6 +20,7 @@ public final class MainActivity extends Activity {
     private boolean ready;
     private boolean openDaily;
     private static final String HOST = "app.mathping.local";
+    private static final String HOME_URL = "https://" + HOST + "/index.html";
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -42,7 +43,9 @@ public final class MainActivity extends Activity {
         settings.setAllowContentAccess(false);
         web.addJavascriptInterface(new Bridge(), "MathPing");
         web.setWebViewClient(new WebViewClient() {
-            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) { return true; }
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
+                return !HOME_URL.equals(request.getUrl().toString());
+            }
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 String path = r.getUrl().getPath();
                 if (HOST.equals(r.getUrl().getHost()) && "https".equals(r.getUrl().getScheme()) && path != null
@@ -60,7 +63,7 @@ public final class MainActivity extends Activity {
                 refresh();
             }
         });
-        web.loadUrl("https://" + HOST + "/index.html");
+        web.loadUrl(HOME_URL);
     }
     private void refresh() {
         if (!ready) return;

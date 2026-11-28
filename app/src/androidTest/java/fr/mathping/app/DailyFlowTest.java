@@ -40,13 +40,8 @@ public class DailyFlowTest {
     @Test public void dailyQuestionScratchpadHistoryAndNotification() throws Exception {
         Context c = instrumentation.getTargetContext();
         Reminder.prefs(c).edit().clear().commit();
-        MainActivity activity = (MainActivity) instrumentation.startActivitySync(new Intent(c, MainActivity.class)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        MainActivity activity = launch(c);
         try {
-            instrumentation.runOnMainSync(() -> {
-                ViewGroup root = activity.findViewById(android.R.id.content);
-                web = (WebView) root.getChildAt(0);
-            });
             waitFor("!!document.querySelector('[data-act=start]')");
             js("document.querySelector('[data-act=start]').click()");
             waitFor("!!document.querySelector('#form')");
@@ -75,13 +70,24 @@ public class DailyFlowTest {
             assertFalse(Reminder.prefs(c).contains("notified"));
             js("document.querySelector('main [data-go=stats]').click()");
             waitFor("document.querySelectorAll('.date-cell.guided').length === 1");
-            js("location.reload()");
+            instrumentation.runOnMainSync(activity::finish);
+            instrumentation.waitForIdleSync();
+            activity = launch(c);
             waitFor("!!document.querySelector('[data-act=start]') && document.querySelector('[data-act=start]').innerText.includes('Revoir')");
         } finally {
             Reminder.prefs(c).edit().putBoolean("enabled",false).commit();
             Reminder.schedule(c);
             instrumentation.runOnMainSync(activity::finish);
         }
+    }
+    private MainActivity launch(Context c) {
+        MainActivity a = (MainActivity) instrumentation.startActivitySync(
+            new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        instrumentation.runOnMainSync(() -> {
+            ViewGroup root = a.findViewById(android.R.id.content);
+            web = (WebView) root.getChildAt(0);
+        });
+        return a;
     }
     private void awaitNotification(NotificationManager manager, boolean expected) {
         long end = SystemClock.elapsedRealtime() + 5000;
