@@ -2,7 +2,7 @@
 
 Un exercice de maths par jour pour préparer Geipi Polytech sur Android. Ouvre le défi, pose tes calculs sur le brouillon quadrillé et réponds à ton rythme.
 
-**[Télécharger l’APK Android](https://github.com/hashk014/math-ping/releases/latest/download/Math-Ping.apk)** · [Versions et empreintes SHA-256](https://github.com/hashk014/math-ping/releases)
+**[Télécharger Math-Ping pour Android](https://hashk014.github.io/math-ping/)** · [APK directe](https://github.com/hashk014/math-ping/releases/latest/download/Math-Ping.apk) · [Versions et empreintes SHA-256](https://github.com/hashk014/math-ping/releases)
 
 <img src="docs/accueil.png" width="255" alt="Le défi du jour et le suivi de la semaine"> <img src="docs/statistiques.png" width="255" alt="Calendrier des défis résolus seul ou avec le corrigé">
 
