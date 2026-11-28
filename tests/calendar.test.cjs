@@ -27,6 +27,16 @@ test('the full v1 rotation has valid, answerable questions and weekly variety', 
 test('grading understands French numbers, equivalent fractions and signed values', () => {
   for(const x of ['−0,5','-1 / 2','2/-4']) assert.ok(Core.check({answer:'-1/2'},x));
   for(const x of ['1/0','','1+1','a','-0.51','Infinity']) assert.ok(!Core.check({answer:'-1/2'},x));
+  assert.ok(!Core.check({answer:'1/3'},'0,3333333333333333'));
+  assert.ok(!Core.check({answer:'0'},'0,0000000000001'));
+});
+test('the twelve adapted papers retain their exact worked answers', () => {
+  const expected = ['48','1/2','1','9/8','11/6','1/2','-1','1/5','-1','3/5','0','0'];
+  expected.forEach((answer, i) => {
+    const exercise = Exercises.forDay(Core.fromOrdinal(base + 32*i));
+    assert.equal(exercise.archive, true);
+    assert.equal(exercise.answer, answer);
+  });
 });
 test('streaks span months, leap day and clock changes and survive until tonight', () => {
   const days={'2024-02-28':{status:'guided'},'2024-02-29':{status:'solved'},'2024-03-01':{status:'solved'}};

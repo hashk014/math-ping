@@ -20,18 +20,22 @@ const Core = (() => {
       solved: days.filter(d => history[d].status === 'solved').length };
   }
   // Only one signed decimal or a quotient of two integers is accepted.
-  function numeric(s) {
+  function ratio(s) {
     s = String(s).trim().replaceAll('−', '-').replace(',', '.');
-    if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)) return Number(s);
+    if (s.length > 90) return null;
+    if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)) {
+      const places = (s.split('.')[1] || '').length;
+      return [BigInt(s.replace('.', '')), 10n ** BigInt(places)];
+    }
     const m = s.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)$/);
-    return m && Number(m[2]) !== 0 ? Number(m[1]) / Number(m[2]) : NaN;
+    return m && BigInt(m[2]) !== 0n ? [BigInt(m[1]), BigInt(m[2])] : null;
   }
   function check(ex, value) {
     if (ex.choices) return String(value) === ex.answer;
-    const user = numeric(value), expected = numeric(ex.answer);
-    return Number.isFinite(user) && Math.abs(user - expected) <= 1e-12 * Math.max(1, Math.abs(expected));
+    const user = ratio(value), expected = ratio(ex.answer);
+    return !!user && !!expected && user[0]*expected[1] === expected[0]*user[1];
   }
-  return { key, ordinal, fromOrdinal, local, mod, stats, numeric, check, pad };
+  return { key, ordinal, fromOrdinal, local, mod, stats, ratio, check, pad };
 })();
 if (typeof module !== 'undefined') module.exports = Core;
 

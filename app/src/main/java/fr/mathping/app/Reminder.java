@@ -28,6 +28,12 @@ public final class Reminder extends BroadcastReceiver {
         NotificationChannel ch = manager.getNotificationChannel(CHANNEL);
         return manager.areNotificationsEnabled() && ch != null && ch.getImportance() != NotificationManager.IMPORTANCE_NONE;
     }
+    static void restoreIfNeeded(Context c) {
+        if (!prefs(c).getBoolean("enabled", false)) return;
+        PendingIntent existing = PendingIntent.getBroadcast(c, 1, new Intent(c, Reminder.class).setAction(RING),
+            PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
+        if (existing == null) schedule(c);
+    }
     static void schedule(Context c) {
         SharedPreferences p = prefs(c);
         AlarmManager alarms = c.getSystemService(AlarmManager.class);

@@ -1,7 +1,7 @@
 function openBoard(day, onClose) {
   const overlay = document.querySelector('#overlay');
-  const storage = 'sheet-v1';
-  let initial = JSON.parse(localStorage.getItem(storage) || '{}');
+  const storage = 'sheet:'+day;
+  const initial = JSON.parse(localStorage.getItem(storage) || localStorage.getItem('sheet-v1') || '{}');
   let strokes = initial.day === day ? initial.strokes : [];
   let mode = 'pen', active = null, pointer = null, color = '#264cd4', beforeClear = null;
   overlay.innerHTML = '<section class="sheet" role="dialog" aria-modal="true" aria-label="Feuille de brouillon"><div class="sheet-head"><div><small>'+day.split('-').reverse().join('.')+'</small><h2>Mon brouillon</h2></div><button class="round" id="sheet-close" aria-label="Fermer le brouillon">'+icon('close')+'</button></div><div class="paper"><canvas aria-label="Surface de dessin au doigt ou au stylet"></canvas></div><div class="tools"><button id="ink" aria-label="Stylo bleu">'+icon('pen')+'</button><button id="orange" aria-label="Stylo orange"><i></i></button><button id="rub" aria-label="Gomme">'+icon('eraser')+'</button><button id="undo" aria-label="Annuler la dernière action">'+icon('undo')+'</button><button id="clear" aria-label="Effacer la feuille">'+icon('trash')+'</button></div><div id="confirm-clear"></div></section>';

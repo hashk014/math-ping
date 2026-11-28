@@ -52,7 +52,12 @@ public class DailyFlowTest {
             waitFor("!!document.querySelector('#form')");
             js("document.querySelector('[data-act=board]').click()");
             waitFor("!!document.querySelector('canvas')");
+            js("window.restoreKey = Core.key; window.originalDay = day; Core.key = () => Core.fromOrdinal(Core.ordinal(originalDay)+1); refreshDay()");
+            waitFor("!!document.querySelector('canvas') && reviewed === originalDay && reviewed !== day");
             js("document.querySelector('#sheet-close').click()");
+            js("goBack(); document.querySelector('[data-act=resume]').click()");
+            waitFor("!!document.querySelector('#form') && reviewed === originalDay");
+            js("Core.key = window.restoreKey; refreshDay()");
             if (android.os.Build.VERSION.SDK_INT >= 33) {
                 instrumentation.getUiAutomation().grantRuntimePermission(c.getPackageName(), Manifest.permission.POST_NOTIFICATIONS);
             }

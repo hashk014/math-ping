@@ -24,6 +24,7 @@ public final class MainActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         Reminder.channel(this);
+        Reminder.restoreIfNeeded(this);
         openDaily = "fr.mathping.app.DAILY".equals(getIntent().getAction());
         web = new WebView(this);
         setContentView(web);
@@ -99,13 +100,17 @@ public final class MainActivity extends Activity {
             });
             return all.toString();
         }
+        @JavascriptInterface public void begin(String day) {
+            if (day.equals(LocalDate.now().toString())) prefs.edit().putBoolean("started:" + day, true).apply();
+        }
         @JavascriptInterface public boolean finish(String day, String status, int attempts) {
-            if (!LocalDate.now().toString().equals(day) || !(status.equals("solved") || status.equals("guided"))) return false;
+            boolean today = LocalDate.now().toString().equals(day);
+            if ((!today && !prefs.getBoolean("started:" + day, false)) || !(status.equals("solved") || status.equals("guided"))) return false;
             if (!prefs.contains("day:" + day)) {
                 String entry = "{\"status\":\"" + status + "\",\"attempts\":" + Math.max(0, attempts) + "}";
-                if (!prefs.edit().putString("day:" + day, entry).commit()) return false;
+                if (!prefs.edit().putString("day:" + day, entry).remove("started:" + day).commit()) return false;
             }
-            Reminder.cancelVisible(MainActivity.this);
+            if (today) Reminder.cancelVisible(MainActivity.this);
             return true;
         }
         @JavascriptInterface public String settings() {

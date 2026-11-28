@@ -13,16 +13,27 @@ function settings() {
   return JSON.parse(native ? native.settings() : localStorage.getItem('settings-v1') || '{"hour":18,"minute":30,"enabled":false,"permitted":true}');
 }
 function draft() {
-  const saved = JSON.parse(localStorage.getItem('answer-v1') || '{}');
-  return saved.day === day ? saved : {day, value:'', attempts:0};
+  const saved = JSON.parse(localStorage.getItem('draft:'+reviewed) || localStorage.getItem('answer-v1') || '{}');
+  return saved.day === reviewed ? saved : {day:reviewed, value:'', attempts:0};
 }
-function saveDraft(data) { localStorage.setItem('answer-v1', JSON.stringify(data)); }
+function saveDraft(data) { localStorage.setItem('draft:'+data.day, JSON.stringify(data)); }
+function unfinished() {
+  return Object.keys(localStorage).filter(k=>k.startsWith('draft:')).map(k=>k.slice(6))
+    .filter(k=>k<day && !historyDays[k]).sort().pop();
+}
 function navTo(next) {
   screen = next; feedback=''; showConfirm=false;
   if (next === 'stats') calendar=day.slice(0,7);
   render(); window.scrollTo(0,0);
 }
-function start() { reviewed=day; navTo(historyDays[day] ? 'result' : 'exercise'); }
+function start(date=day) {
+  reviewed=date;
+  if(!historyDays[date]) {
+    if(native && date===day) native.begin(date);
+    saveDraft(draft());
+  }
+  navTo(historyDays[date] ? 'result' : 'exercise');
+}
 function header(s) {
   return '<div class="wordmark"><i>'+icon('mark',25)+'</i>Math-Ping</div><button class="streak" data-go="stats" aria-label="Série de '+s.streak+' jours">'+icon('fire',19)+' '+s.streak+'</button>';
 }
@@ -43,8 +54,10 @@ function week() {
 function home() {
   const ex = Exercises.forDay(day), done=historyDays[day], conf=settings();
   const active=conf.enabled && conf.permitted;
+  const previous=unfinished();
   return '<div class="page-date">'+icon('calendar',15)+cap(fullDate(day))+'</div><h1>Le défi du jour</h1>'+
     '<article class="hero"><div class="figure"><span class="figure-label">'+icon('mark',13)+(ex.archive?' Annale '+ex.source.slice(0,4):' Geipi Polytech')+'</span><span class="figure-no">'+day.slice(8)+' / '+day.slice(5,7)+'</span></div><div class="hero-body"><div class="topic"><i></i>'+ex.topic+'</div><h2>'+ex.title+'</h2><div class="facts"><span>'+icon('calc',15)+'Sans calculatrice</span><span>'+icon('time',16)+'Sans chrono</span></div><button class="primary" data-act="start">'+(done?'Revoir mon défi':'Commencer le défi')+icon(done?'book':'arrow',19)+'</button></div></article>'+
+    (previous?'<button class="board-btn" data-act="resume">'+icon('pen',18)+'Reprendre le défi du '+dateText(previous,{day:'numeric',month:'long'})+icon('right',16)+'</button>':'')+
     week()+'<button class="settings-row" data-go="reminders"><i>'+icon('bell',20)+'</i><span><strong>Rappel quotidien</strong><small>'+(active?'Vers '+Core.pad(conf.hour)+' h '+Core.pad(conf.minute):'Choisir mon heure')+'</small></span>'+icon('right',17)+'</button>';
 }
 function statsPage() {
@@ -71,7 +84,7 @@ function questionBlock(ex) {
   return '<div class="topic"><i></i>'+ex.topic+'</div><h1 class="exercise-title">'+ex.title+'</h1><section class="problem"><p>'+esc(ex.lead)+'</p><div class="formula">'+esc(ex.formula)+'</div><h2>'+esc(ex.ask)+'</h2></section>';
 }
 function exercise() {
-  const ex=Exercises.forDay(day), d=draft();
+  const ex=Exercises.forDay(reviewed), d=draft();
   const input=ex.choices ? '<fieldset class="choices"><legend>Ta réponse</legend>'+ex.choices.map((c,i)=>'<label><input type="radio" name="option" value="'+esc(c)+'" '+(d.value===c?'checked':'')+'><span>'+esc(c)+'</span></label>').join('')+'</fieldset>'
     : '<label class="answer-label" for="answer">Ta réponse</label><input id="answer" value="'+esc(d.value)+'" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Un nombre ou une fraction"><div class="keys">'+['−','/'].map(k=>'<button type="button" data-key="'+k+'" aria-label="'+(k==='/'?'Insérer une barre de fraction':'Insérer un signe moins')+'">'+k+'</button>').join('')+'</div>';
   return questionBlock(ex)+'<button class="board-btn" data-act="board">'+icon('pen',19)+'Ouvrir le brouillon'+icon('right',15)+'</button><form id="form">'+input+'<p class="feedback" role="status">'+esc(feedback)+'</p><button class="primary" type="submit">Vérifier ma réponse'+icon('check',19)+'</button></form>'+
@@ -85,7 +98,7 @@ function result() {
 }
 function render() {
   const isTask=screen==='exercise'||screen==='result';
-  $('#header').innerHTML=isTask?'<button class="round" data-act="back" aria-label="Retour">'+icon('left',20)+'</button><b>'+cap(fullDate(screen==='result'?reviewed:day))+'</b><span class="header-spacer"></span>':header(Core.stats(historyDays,day));
+  $('#header').innerHTML=isTask?'<button class="round" data-act="back" aria-label="Retour">'+icon('left',20)+'</button><b>'+cap(fullDate(reviewed))+'</b><span class="header-spacer"></span>':header(Core.stats(historyDays,day));
   $('#header').className=isTask?'task-head':'';
   $('#main').innerHTML=({home,stats:statsPage,reminders,exercise,result}[screen])();
   $('#nav').hidden=isTask; $('#nav').innerHTML=isTask?'':navigation();
@@ -103,16 +116,15 @@ function render() {
 }
 function finish(status) {
   const d=draft();
-  if(Core.key(new Date())!==day){refreshDay();return;}
-  if(native && !native.finish(day,status,d.attempts)) {feedback='Enregistrement impossible. Réessaie.';render();return;}
-  if(!native) {historyDays[day] ??= {status,attempts:d.attempts};localStorage.setItem('history-v1',JSON.stringify(historyDays));}
-  loadHistory(); reviewed=day; returnPage='home'; navTo('result');
+  if(native && !native.finish(reviewed,status,d.attempts)) {feedback='Enregistrement impossible. Réessaie.';render();return;}
+  if(!native) {historyDays[reviewed] ??= {status,attempts:d.attempts};localStorage.setItem('history-v1',JSON.stringify(historyDays));}
+  localStorage.removeItem('draft:'+reviewed); localStorage.removeItem('sheet:'+reviewed);
+  loadHistory(); returnPage='home'; navTo('result');
 }
 function submit() {
-  if(Core.key(new Date())!==day){refreshDay();return;}
-  const ex=Exercises.forDay(day), d=draft();
+  const ex=Exercises.forDay(reviewed), d=draft();
   if(!d.value.trim()) feedback='Saisis ou choisis une réponse pour vérifier.';
-  else if(!ex.choices && !Number.isFinite(Core.numeric(d.value))) feedback='Écris un nombre, par exemple −2 ou 3/4.';
+  else if(!ex.choices && !Core.ratio(d.value)) feedback='Écris un nombre, par exemple −2 ou 3/4.';
   else {
     d.attempts++; saveDraft(d);
     if(Core.check(ex,d.value)){finish('solved');return;}
@@ -128,8 +140,9 @@ document.addEventListener('click',e=>{
   if(btn.dataset.key){const f=$('#answer');f.setRangeText(btn.dataset.key,f.selectionStart,f.selectionEnd,'end');f.dispatchEvent(new Event('input'));f.focus();return;}
   switch(btn.dataset.act){
     case 'start': returnPage='home';start();break;
+    case 'resume': {const previous=unfinished();if(previous){returnPage='home';start(previous);}break;}
     case 'back': goBack();break;
-    case 'board': closeSheet=openBoard(day,()=>{closeSheet=null;document.querySelector('[data-act=board]')?.focus();});break;
+    case 'board': closeSheet=openBoard(reviewed,()=>{closeSheet=null;document.querySelector('[data-act=board]')?.focus();});break;
     case 'ask-correction': showConfirm=true;render();document.querySelector('.reveal').scrollIntoView({block:'center'});break;
     case 'continue': showConfirm=false;render();break;
     case 'reveal': finish('guided');break;
@@ -142,7 +155,7 @@ function goBack(){
 }
 function refreshDay(){
   const now=Core.key(new Date());
-  if(now!==day){if(closeSheet)closeSheet();day=now;reviewed=now;calendar=now.slice(0,7);loadHistory();navTo('home');return;}
+  if(now!==day){day=now;calendar=now.slice(0,7);loadHistory();if(screen!=='exercise' && screen!=='result')render();return;}
   loadHistory();if(!closeSheet && screen!=='exercise')render();
 }
 function openDaily(){refreshDay();if(closeSheet)closeSheet();returnPage='home';start();}
