@@ -8,20 +8,27 @@ Un exercice de maths par jour pour préparer Geipi Polytech sur Android. Ouvre l
 
 ## Dans l’application
 
-- Une question par date locale, accessible hors ligne, sans calculatrice et sans limite de temps.
-- Un défi commencé peut être repris après minuit. Le terminer valide sa date d’origine, et le nouveau défi du jour reste disponible.
-- Un brouillon au doigt ou au stylet avec deux encres, une gomme et l’annulation du dernier tracé. Les tracés et la réponse en cours sont enregistrés sur le téléphone.
-- Des réponses numériques, des fractions et des questions à choix. Après une erreur, on peut recommencer ou ouvrir le corrigé détaillé.
-- Un calendrier consultable, la série actuelle, le record et les défis résolus seul. Une journée terminée avec le corrigé entretient la série et apparaît dans une couleur distincte.
-- Un rappel Android facultatif, réglable depuis **Rappels**. Il se déclenche autour de l’heure choisie si le défi reste à faire. Android peut différer la notification pour économiser la batterie.
+Chaque jour, Math-Ping propose une question du concours Geipi Polytech. L’application fonctionne hors ligne sur Android 8 ou ultérieur avec un WebView à jour. Le brouillon, les réponses et le calendrier sont enregistrés sur l’appareil.
 
-L’application fonctionne à partir d’Android 8 avec Android System WebView à jour. Les données sont locales à l’installation. L’APK ne demande aucune permission Internet.
+| Session | Questions et sous-questions |
+| --- | ---: |
+| 2021 | 49 |
+| 2022 | 35 |
+| 2023 | 57 |
+| 2024 | 51 |
+| 2025 | 51 |
+| 2026 | 51 |
+| **Total** | **294** |
 
-## Les exercices
+Les six sujets couvrent le QCM de maths et la spécialité pour les sessions qui les distinguent. Chaque fiche contient une consigne adaptée au téléphone, les données utiles, la référence, la page originale et un corrigé rédigé pour Math-Ping. Les repères qui introduisent plusieurs sous-questions comptent une fois par sous-question à résoudre. La bibliothèque permet de parcourir les sessions et de consulter leurs corrigés. [Annales et corrigés du concours](https://www.geipi-polytech.org/annales-du-concours-geipi-polytech/)
 
-Le parcours alterne calcul, fonctions, suites, géométrie et probabilités. Les 24 familles paramétrées reprennent des méthodes travaillées dans les sujets de 2021 à 2026. Douze questions adaptées directement des annales conservent leurs données numériques et indiquent leur référence. Les corrigés sont rédigés pour Math-Ping. Il s’agit d’une application indépendante.
+- **Défi du jour.** Un défi commencé garde son identité et son brouillon, même après minuit. Les jours d’absence ne consomment aucune question. Les questions commencées sont réservées. Quand toutes ont été distribuées, les défis en attente doivent être terminés pour ouvrir le tour suivant. La lecture libre de la bibliothèque laisse le parcours quotidien intact.
+- **Correction.** Les fractions, nombres, affirmations vrai/faux et QCM à réponses multiples sont vérifiés automatiquement. Pour une démonstration, on rédige son raisonnement et on le compare au modèle avant d’indiquer le résultat. Les jours avec aide apparaissent séparément dans les statistiques.
+- **Brouillon.** Écrire avec un doigt ou un stylet, pincer et déplacer avec deux doigts, ou utiliser les boutons de zoom et le mode déplacement. Toucher le pourcentage ramène à l’origine. Les traits vectoriels sont stockés dans IndexedDB ; la précision locale reste indépendante du niveau de zoom.
+- **Notifications.** Activer le ping dans Rappels et choisir son heure. Math-Ping prévoit le ping quotidien et, si le défi reste ouvert, des relances après 1 h et 2 h 30 dans la limite de 22 h. Android peut différer leur livraison. Une validation supprime la notification visible et les relances restantes.
+- **Mises à jour.** L’historique de la version 1.0, les réponses en cours et les anciens brouillons restent lisibles.
 
-Le calendrier, la banque et les corrections se trouvent dans [exercises.js](app/src/main/assets/exercises.js). La sélection dépend de la date du téléphone et reste la même après redémarrage. Un jour terminé dans le calendrier permet de relire l’exercice et son corrigé.
+Les questions sont regroupées par session dans [la banque](app/src/main/assets/bank). Le [sélecteur du défi](app/src/main/assets/catalog.js) utilise des identifiants stables. Les illustrations de Ping et l’icône du lanceur ont été créées avec le générateur d’images.
 
 ## Compiler
 
@@ -29,7 +36,7 @@ Utiliser JDK 17, Android SDK Platform 35 et les Build Tools 34.0.0. Android Stud
 
 ```sh
 ./gradlew assembleDebug
-node --test tests/calendar.test.cjs
+node --test tests/*.test.cjs
 ./gradlew connectedDebugAndroidTest
 ```
 

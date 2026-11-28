@@ -1,0 +1,282 @@
+Catalog.add(2022, [
+  {
+    "page": 2,
+    "topic": "Fonctions",
+    "title": "Les affirmations justes",
+    "lead": "Pour chaque QCM, sélectionne toutes les bonnes propositions.",
+    "items": [
+      [
+        "I-1",
+        "a et b sont strictement positifs. À quoi est égal ln(a+b) ?",
+        "C",
+        "Factorise a+b = a(1+b/a). La propriété du logarithme d’un produit donne la troisième expression.",
+        "ln(a) × ln(b)~ln(a) + ln(b)~ln(a) + ln(1+b/a)"
+      ],
+      [
+        "I-2",
+        "Sur quel ensemble proposé ln(x²−1) est-il défini partout ?",
+        "C",
+        "L’argument doit être strictement positif. x²>1 équivaut à x<−1 ou x>1.",
+        "]0 ; +∞[~]−1 ; 1[~]−∞ ; −1[ ∪ ]1 ; +∞[~]e⁻¹ ; +∞["
+      ],
+      [
+        "I-3",
+        "En a, f tend vers +∞ et g tend vers 0 par valeurs positives. Quelles limites en découlent ?",
+        "B",
+        "1/g tend vers +∞, d’où f/g → +∞. Pour le produit fg, les seules hypothèses ne déterminent pas la limite.",
+        "f/g → 0⁺~f/g → +∞~fg → 0⁺~fg → +∞"
+      ],
+      [
+        "I-4",
+        "f est définie sur ]a ; +∞[ et tend vers +∞ en a. Que peut-on affirmer ?",
+        "B",
+        "La droite verticale x=a est asymptote par définition. Cette limite ne détermine pas les variations sur tout le domaine.",
+        "Asymptote horizontale~Asymptote verticale~f décroît partout"
+      ],
+      [
+        "I-5",
+        "f(1)=3 et f′+2f=4. Sélectionne la valeur de f′(1) et la tangente en 1.",
+        "AG",
+        "À x=1, f′=4−6=−2. La tangente est y=3−2(x−1)=−2x+5.",
+        "f′(1)=−2~f′(1)=10~f′(1)=1~y=−2x+3~y=10x+3~y=x+2~y=−2x+5"
+      ],
+      [
+        "I-6",
+        "La tangente à la courbe de f au point d’abscisse c est horizontale. Que sait-on ?",
+        "D",
+        "La pente de la tangente est la dérivée. Une tangente horizontale peut aussi se trouver à un point d’inflexion.",
+        "f(c)=0~Extremum local en c~f(x)=c a une unique solution~f′(c)=0"
+      ]
+    ]
+  },
+  {
+    "page": 3,
+    "topic": "Fonctions",
+    "title": "Continuité et convexité",
+    "lead": "Sélectionne les propositions nécessairement vraies.",
+    "items": [
+      [
+        "I-7",
+        "f est continue sur [a ; b].",
+        "C",
+        "Le théorème des valeurs intermédiaires garantit tous les niveaux entre f(a) et f(b). Une fonction continue peut aussi dépasser ces deux valeurs dans l’intervalle.",
+        "f(a)f(b)>0 entraîne un zéro~Pour tout c intérieur, f(c) est entre f(a) et f(b)~Tout k entre f(a) et f(b) est atteint"
+      ],
+      [
+        "I-8",
+        "f″ est strictement positive sur [a ; b]. A et B sont les extrémités de l’arc de courbe. Quelles propriétés en déduis-tu ?",
+        "BCD",
+        "f″>0 rend f′ croissante et f convexe. Une courbe convexe reste sous ses cordes. Le signe de f′ reste libre.",
+        "f est croissante~f′ est croissante~f est convexe~La courbe est sous le segment [AB]"
+      ]
+    ]
+  },
+  {
+    "page": 3,
+    "topic": "Suites",
+    "title": "Les propriétés d’une suite",
+    "lead": "Sélectionne toutes les conclusions vraies.",
+    "items": [
+      [
+        "I-9",
+        "La suite est arithmétique, u₁=0 et u₁₀=10.",
+        "BD",
+        "Neuf pas séparent les deux indices, donc r=10/9. Au rang 19 on trouve 20. La somme des dix termes vaut 10×(0+10)/2.",
+        "La raison vaut 1~u₁₉=20~La suite converge~u₁+⋯+u₁₀=50"
+      ],
+      [
+        "I-10",
+        "uₙ = 5−(5/4)ⁿ pour n ≥ 0.",
+        "C",
+        "Les puissances de 5/4 croissent vers +∞. Les soustraire à 5 donne une suite strictement décroissante de limite −∞.",
+        "Géométrique de raison 5/4~Arithmétique de raison 5/4~Décroissante~Limite 5"
+      ]
+    ]
+  },
+  {
+    "page": 3,
+    "topic": "Probabilités",
+    "title": "Intersection et espérance",
+    "lead": "Sélectionne toutes les bonnes réponses.",
+    "items": [
+      [
+        "I-11",
+        "Quelles expressions valent P(A ∩ B) pour deux événements quelconques ?",
+        "CD",
+        "La réunion se décompose en trois parties disjointes : A seul, B seul, et l’intersection. La formule d’inclusion-exclusion donne aussi D.",
+        "P(A)P(B)~P(A)+P(B)~P(A∪B)−P(A∩non B)−P(non A∩B)~P(A)+P(B)−P(A∪B)"
+      ],
+      [
+        "I-12",
+        "X prend les valeurs 0, 1, 10. P(X=0)=1/2 et P(X=10)=1/6. Que peut-on en déduire ?",
+        "BC",
+        "La probabilité manquante vaut 1−1/2−1/6=1/3. L’espérance vaut 1/3+10/6=2.",
+        "P(X=1)=2/3~P(X=1)=1/3~E(X)=2~E(X)=11/3"
+      ]
+    ]
+  },
+  {
+    "page": 3,
+    "topic": "Géométrie",
+    "title": "Un quadrilatère paramétré",
+    "lead": "a et b sont non nuls. A(a ; a), B(a ; −a), C(−a ; b) et D(−a ; 0).",
+    "items": [
+      [
+        "I-13",
+        "Quelles affirmations sont vraies ?",
+        "BD",
+        "Les supports de AB et DC sont verticaux, d’abscisses distinctes. Pour un parallélogramme, AB = DC impose −2a = b.",
+        "(AB) et (DC) sont sécantes~(AB) et (DC) sont parallèles~ABCD parallélogramme ⇔ b=2a~ABCD parallélogramme ⇔ b=−2a"
+      ]
+    ]
+  },
+  {
+    "page": 4,
+    "topic": "Géométrie",
+    "title": "Les deux pans du toit",
+    "lead": "La dalle est horizontale. Les façades A₀B₀B₁A₁ et G₀F₀F₁G₁ sont des rectangles de plans parallèles. D₁H₁ est l’intersection des deux pans. A₀(−10;−12;0), B₀(−8;−12;0), C₀(2;−2;0), D₀(0;0;0), E₀(2;2;0), F₀(−4;8;0), G₀(−10;8;0), C₁(2;−2;7), D₁(0;0;8), E₁(2;2;7), H₁(−10;0;8).",
+    "items": [
+      [
+        "II-1",
+        "Pourquoi (A₀B₀) et (F₀G₀) sont-elles parallèles ?",
+        "Elles ont la même direction.",
+        "Les deux façades parallèles coupent le plan de la dalle selon deux droites parallèles. Les vecteurs (2;0;0) et (−6;0;0) le confirment."
+      ],
+      [
+        "II-2",
+        "Pourquoi (D₁H₁) est-elle parallèle à (A₁B₁) et (F₁G₁) ?",
+        "Les trois arêtes sont parallèles.",
+        "Les côtés opposés des façades rectangulaires donnent A₁B₁ ∥ F₁G₁. Chaque pan du toit contient l’une de ces parallèles. Le théorème du toit donne la direction de leur intersection."
+      ],
+      [
+        "II-3",
+        "Donne les coordonnées de D₁H₁ et D₁E₁.",
+        "(−10;0;0) et (2;2;−1)",
+        "Soustrais les coordonnées de D₁ à celles de H₁ puis de E₁."
+      ],
+      [
+        "II-4",
+        "Montre que (0;1;2) est normal au pan P₁ = (H₁D₁E₁).",
+        "Les deux produits scalaires sont nuls.",
+        "Avec (−10;0;0) on trouve 0. Avec (2;2;−1) on trouve 2−2=0. Ces vecteurs du pan ne sont pas colinéaires."
+      ],
+      [
+        "II-5",
+        "Déduis une équation cartésienne de P₁.",
+        "y+2z−16=0",
+        "La normale (0;1;2) impose y+2z constante. Au point D₁ cette constante vaut 16."
+      ],
+      [
+        "II-6",
+        "F₁(−4;8;z₁) appartient à P₁. Calcule z₁.",
+        "#4",
+        "Insère y=8 dans y+2z=16."
+      ],
+      [
+        "II-7",
+        "Quelle est la longueur du montant vertical F₀F₁ ?",
+        "#4",
+        "Les deux points ont les mêmes abscisse et ordonnée. Leurs cotes sont 0 et 4."
+      ],
+      [
+        "II-8",
+        "Sur la façade arrière, la pente du toit forme l’angle α avec l’horizontale. La hauteur passe de 4 à 8 sur une distance horizontale de 8. Donne tan α.",
+        "#1/2",
+        "Dans la coupe verticale, tan α = dénivelé / distance horizontale = 4/8."
+      ],
+      [
+        "II-9",
+        "Cette pente respecte-t-elle une norme comprise entre 33° et 45° ?",
+        "Non, α ≈ 26,6°.",
+        "Prends l’angle dont la tangente vaut 1/2. Il est inférieur à 33°."
+      ],
+      [
+        "II-10",
+        "Vérifie que x−y−4=0 représente le plan (B₀C₀C₁).",
+        "Les trois points non alignés vérifient l’équation.",
+        "Pour B₀ on a −8+12−4=0. C₀ et C₁ donnent 2+2−4=0. Le changement de cote entre les deux derniers assure la non-colinéarité."
+      ],
+      [
+        "II-11",
+        "Le pan P₂ a pour équation y−2z+16=0. Paramètre la droite (B₁C₁), intersection de P₂ avec x−y−4=0.",
+        "(x,y,z)=(t+4,t,8+t/2), t réel.",
+        "Prends y=t. La façade fixe x=t+4 et le toit z=8+t/2."
+      ],
+      [
+        "II-12",
+        "Les bords (A₁H₁) : (−10,2k,8+k) et (B₁C₁) sont sécants. Peut-on prolonger ce pan jusqu’au sol entre ces bords ?",
+        "Non, ses bords se rejoignent à la cote 1.",
+        "Sur (B₁C₁), x=−10 impose y=−14 et z=1. Ce point correspond à k=−7 sur l’autre bord. Le pan se referme avant z=0."
+      ]
+    ]
+  },
+  {
+    "page": 5,
+    "topic": "Fonctions",
+    "title": "Une courbe et ses tangentes",
+    "lead": "Pour x réel, f(x)=−(1+x²)exp(−x). A et B sont les points de la courbe d’abscisses 1 et 0.",
+    "items": [
+      [
+        "III-1",
+        "Quelle est la limite de f en −∞ ?",
+        "−∞",
+        "Le facteur 1+x² et exp(−x) tendent tous deux vers +∞. Le signe moins inverse le résultat."
+      ],
+      [
+        "III-2",
+        "Détermine et justifie la limite de f en +∞.",
+        "#0",
+        "Écris f=−exp(−x)−x²/exp(x). L’exponentielle domine le polynôme."
+      ],
+      [
+        "III-3",
+        "Quelle asymptote obtient-on en +∞ et de quel côté se situe la courbe ?",
+        "y=0, courbe au-dessous.",
+        "La limite est nulle. Les deux facteurs 1+x² et exp(−x) sont positifs, donc f est négative."
+      ],
+      [
+        "III-4",
+        "Trouve a et b tels que f′(x)=(ax+b)²exp(−x).",
+        "a=1, b=−1 ou a=−1, b=1.",
+        "La dérivation du produit donne (1−2x+x²)exp(−x). Les deux opposés x−1 et 1−x ont le même carré."
+      ],
+      [
+        "III-5",
+        "Résous f′(x)=0.",
+        "x=1",
+        "Le facteur exponentiel ne s’annule jamais. Il reste (x−1)²=0."
+      ],
+      [
+        "III-6",
+        "Dresse le tableau de variations de f sur ℝ.",
+        "f croît de −∞ à 0, avec f(1)=−2/e et f′(1)=0.",
+        "La dérivée (x−1)²exp(−x) est positive sauf en un point isolé. La croissance reste stricte sur ℝ."
+      ],
+      [
+        "III-7",
+        "Donne les équations des tangentes en A et B.",
+        "Tₐ : y=−2/e ; Tᵦ : y=x−1.",
+        "À x=1 la dérivée vaut zéro. À x=0, le point a pour ordonnée −1 et la pente vaut 1."
+      ],
+      [
+        "III-8",
+        "Sur les quatre graphiques reproduits dans le sujet, lequel représente la courbe, ses tangentes et l’asymptote ?",
+        "A",
+        "Cherche une asymptote horizontale y=0, une tangente horizontale en A et la droite y=x−1 en B. Seul le dessin A les réunit.",
+        "A~B~C~D"
+      ],
+      [
+        "III-9",
+        "Pourquoi f(x)=−3 admet-elle une unique solution sur [−1;0] ?",
+        "Existence par continuité, unicité par stricte croissance.",
+        "f(−1)=−2e<−3 et f(0)=−1>−3. Le théorème des valeurs intermédiaires donne l’existence."
+      ],
+      [
+        "III-10",
+        "La dichotomie du sujet part de [−1;0] pour g=f+3, conserve le changement de signe tant que b−a>0,3 puis affiche le milieu. Que renvoie-t-elle ?",
+        "#-0.625",
+        "Le premier milieu −0,5 donne g>0, le suivant −0,75 donne g<0. L’intervalle final [−0,75;−0,5] a une largeur de 0,25 et son milieu vaut −0,625."
+      ]
+    ]
+  }
+]);

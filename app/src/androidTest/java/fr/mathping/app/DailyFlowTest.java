@@ -57,17 +57,24 @@ public class DailyFlowTest {
                 instrumentation.getUiAutomation().grantRuntimePermission(c.getPackageName(), Manifest.permission.POST_NOTIFICATIONS);
             }
             Reminder.prefs(c).edit().putBoolean("enabled",true).putInt("hour",0).putInt("minute",0).commit();
-            Intent daily = new Intent(c, Reminder.class).setAction("fr.mathping.app.DAILY");
+            java.time.ZonedDateTime time = LocalDate.now().atTime(9,0).atZone(java.time.ZoneId.systemDefault());
+            Intent daily = new Intent(c, Reminder.class).setAction(Reminder.RING)
+                .putExtra("day",LocalDate.now().toString()).putExtra("at",time.toInstant().toEpochMilli()).putExtra("stage",0);
             NotificationManager manager = c.getSystemService(NotificationManager.class);
-            instrumentation.runOnMainSync(() -> new Reminder().onReceive(c,daily));
+            instrumentation.runOnMainSync(() -> Reminder.deliver(c,daily,time));
             awaitNotification(manager, true);
+            daily.putExtra("stage",1);
+            instrumentation.runOnMainSync(() -> Reminder.deliver(c,daily,time.plusHours(1)));
+            assertEquals(1,Reminder.prefs(c).getInt("pingStage",-1));
+            awaitTitle(manager,"Ton défi t’attend encore");
             js("document.querySelector('[data-act=ask-correction]').click(); document.querySelector('[data-act=reveal]').click()");
             waitFor("!!document.querySelector('.solution')");
             awaitNotification(manager, false);
             assertTrue(Reminder.prefs(c).contains("day:" + LocalDate.now()));
-            Reminder.prefs(c).edit().remove("notified").commit();
-            instrumentation.runOnMainSync(() -> new Reminder().onReceive(c,daily));
-            assertFalse(Reminder.prefs(c).contains("notified"));
+            daily.putExtra("stage",2);
+            instrumentation.runOnMainSync(() -> Reminder.deliver(c,daily,time.plusMinutes(150)));
+            awaitNotification(manager,false);
+            assertEquals(1,Reminder.prefs(c).getInt("pingStage",-1));
             js("document.querySelector('main [data-go=stats]').click()");
             waitFor("document.querySelectorAll('.date-cell.guided').length === 1");
             instrumentation.runOnMainSync(activity::finish);
@@ -96,6 +103,23 @@ public class DailyFlowTest {
             SystemClock.sleep(100);
         }
         fail("Notification attendue : " + expected);
+    }
+    private void awaitTitle(NotificationManager manager,String title) {
+        long end=SystemClock.elapsedRealtime()+5000;
+        while(SystemClock.elapsedRealtime()<end) {
+            for(android.service.notification.StatusBarNotification n:manager.getActiveNotifications())
+                if(title.equals(n.getNotification().extras.getString(android.app.Notification.EXTRA_TITLE))) return;
+            SystemClock.sleep(100);
+        }
+        fail("Notification attendue : "+title);
+    }
+    @Test public void reminderSlotsRespectLocalDateAndEveningCutoff() {
+        java.time.ZoneId zone=java.time.ZoneId.of("Europe/Paris");
+        LocalDate date=LocalDate.of(2026,3,29);
+        java.util.List<java.time.ZonedDateTime> slots=Reminder.times(date,java.time.LocalTime.of(18,30),zone);
+        assertEquals(3,slots.size());
+        assertEquals(java.time.LocalTime.of(21,0),slots.get(2).toLocalTime());
+        assertEquals(1,Reminder.times(date,java.time.LocalTime.of(23,50),zone).size());
     }
 }
 

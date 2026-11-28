@@ -24,10 +24,10 @@ function unfinished() {
 function navTo(next) {
   screen = next; feedback=''; showConfirm=false;
   if (next === 'stats') calendar=day.slice(0,7);
-  render(); window.scrollTo(0,0);
+  render(); animatePage(); window.scrollTo(0,0);
 }
 function start(date=day) {
-  reviewed=date;
+  date=reserve(date); reviewed=date;
   if(!historyDays[date]) {
     if(native && date===day) native.begin(date);
     saveDraft(draft());
@@ -35,10 +35,10 @@ function start(date=day) {
   navTo(historyDays[date] ? 'result' : 'exercise');
 }
 function header(s) {
-  return '<div class="wordmark"><i>'+icon('mark',25)+'</i>Math-Ping</div><button class="streak" data-go="stats" aria-label="Série de '+s.streak+' jours">'+icon('fire',19)+' '+s.streak+'</button>';
+  return '<div class="wordmark"><img src="badge.webp" alt="">Math-Ping</div><button class="streak" data-go="stats" aria-label="Série de '+s.streak+' jours">'+icon('fire',19)+' '+s.streak+'</button>';
 }
 function navigation() {
-  return [['home','today','Aujourd’hui'],['stats','stats','Statistiques'],['reminders','bell','Rappels']].map(([id,img,label])=>
+  return [['home','today','Aujourd’hui'],['library','book','Annales'],['stats','stats','Statistiques'],['reminders','bell','Rappels']].map(([id,img,label])=>
     '<button data-go="'+id+'" '+(screen===id?'aria-current="page"':'')+'>'+icon(img,22)+'<span>'+label+'</span></button>').join('');
 }
 function week() {
@@ -52,13 +52,13 @@ function week() {
   return '<section class="week"><div class="section-line"><h2>Ma semaine</h2><button class="text-btn" data-go="stats" aria-label="Ouvrir le calendrier">'+count+' / 7 '+icon('right',15)+'</button></div><div class="seven">'+items+'</div></section>';
 }
 function home() {
-  const ex = Exercises.forDay(day), done=historyDays[day], conf=settings();
+  const ex = exerciseFor(day), done=historyDays[day], conf=settings();
   const active=conf.enabled && conf.permitted;
   const previous=unfinished();
   return '<div class="page-date">'+icon('calendar',15)+cap(fullDate(day))+'</div><h1>Le défi du jour</h1>'+
     '<article class="hero"><div class="figure"><span class="figure-label">'+icon('mark',13)+(ex.archive?' Annale '+ex.source.slice(0,4):' Geipi Polytech')+'</span><span class="figure-no">'+day.slice(8)+' / '+day.slice(5,7)+'</span></div><div class="hero-body"><div class="topic"><i></i>'+ex.topic+'</div><h2>'+ex.title+'</h2><div class="facts"><span>'+icon('calc',15)+'Sans calculatrice</span><span>'+icon('time',16)+'Sans chrono</span></div><button class="primary" data-act="start">'+(done?'Revoir mon défi':'Commencer le défi')+icon(done?'book':'arrow',19)+'</button></div></article>'+
     (previous?'<button class="board-btn" data-act="resume">'+icon('pen',18)+'Reprendre le défi du '+dateText(previous,{day:'numeric',month:'long'})+icon('right',16)+'</button>':'')+
-    week()+'<button class="settings-row" data-go="reminders"><i>'+icon('bell',20)+'</i><span><strong>Rappel quotidien</strong><small>'+(active?'Vers '+Core.pad(conf.hour)+' h '+Core.pad(conf.minute):'Choisir mon heure')+'</small></span>'+icon('right',17)+'</button>';
+    week()+progressCard()+'<button class="settings-row" data-go="reminders"><i>'+icon('bell',20)+'</i><span><strong>Rappel quotidien</strong><small>'+(active?'Vers '+Core.pad(conf.hour)+' h '+Core.pad(conf.minute):'Choisir mon heure')+'</small></span>'+icon('right',17)+'</button>';
 }
 function statsPage() {
   const s=Core.stats(historyDays,day), first=calendar+'-01', offset=(Core.local(first).getDay()+6)%7;
@@ -74,43 +74,45 @@ function statsPage() {
 }
 function reminders() {
   const conf=settings(), enabled=conf.enabled && conf.permitted;
-  return '<div class="page-date">'+icon('clock',15)+'Mon rythme</div><h1>Rappels</h1><section class="reminder-art"><div class="bell-art">'+icon('bell',44)+'</div><h2>Le ping du jour</h2><p>Un rappel si ton défi du jour t’attend encore.</p></section><div class="prefs"><div><label id="remind-label">Rappel quotidien</label><button id="toggle" role="switch" aria-labelledby="remind-label" aria-checked="'+enabled+'" class="switch"><i></i></button></div><div><label for="hour">Heure du rappel</label><input id="hour" type="time" value="'+Core.pad(conf.hour)+':'+Core.pad(conf.minute)+'"></div></div><p class="note">'+(conf.enabled&&!conf.permitted?'Les notifications sont bloquées dans Android. Touche le bouton pour les autoriser.':'Le rappel suit l’heure locale de ton téléphone. Une fois le défi terminé, le prochain ping attend demain.')+'</p>';
+  return '<div class="page-date">'+icon('clock',15)+'Mon rythme</div><h1>Rappels</h1><section class="reminder-art"><div class="bell-art">'+icon('bell',44)+'</div><h2>Le ping du jour</h2><p>Un ping quotidien, puis des relances si tu as encore une question à terminer.</p></section><div class="prefs"><div><label id="remind-label">Rappel quotidien</label><button id="toggle" role="switch" aria-labelledby="remind-label" aria-checked="'+enabled+'" class="switch"><i></i></button></div><div><label for="hour">Heure du rappel</label><input id="hour" type="time" value="'+Core.pad(conf.hour)+':'+Core.pad(conf.minute)+'"></div></div><p class="note">'+(conf.enabled&&!conf.permitted?'Les notifications sont bloquées dans Android. Touche le bouton pour les autoriser.':'Le premier ping arrive vers l’heure choisie. Si le défi reste à faire, deux relances sont prévues 1 h et 2 h 30 plus tard, jusqu’à 22 h, heure locale.')+'</p>';
 }
 function changeReminder(enabled,hour,minute) {
   if(native) native.configure(enabled,hour,minute);
   else { localStorage.setItem('settings-v1',JSON.stringify({enabled,hour,minute,permitted:true})); render(); }
 }
 function questionBlock(ex) {
-  return '<div class="topic"><i></i>'+ex.topic+'</div><h1 class="exercise-title">'+ex.title+'</h1><section class="problem"><p>'+esc(ex.lead)+'</p><div class="formula">'+esc(ex.formula)+'</div><h2>'+esc(ex.ask)+'</h2></section>';
+  const tag=ex.id?ex.year+' · '+ex.ref+' · '+ex.topic:ex.topic;
+  return '<div class="topic"><i></i>'+esc(tag)+'</div><h1 class="exercise-title">'+esc(ex.title)+'</h1><section class="problem"><p>'+esc(ex.lead)+'</p>'+(ex.formula?'<div class="formula">'+esc(ex.formula)+'</div>':'')+figure(ex)+'<h2>'+esc(ex.ask)+'</h2></section>'+originalPage(ex);
 }
 function exercise() {
-  const ex=Exercises.forDay(reviewed), d=draft();
-  const input=ex.choices ? '<fieldset class="choices"><legend>Ta réponse</legend>'+ex.choices.map((c,i)=>'<label><input type="radio" name="option" value="'+esc(c)+'" '+(d.value===c?'checked':'')+'><span>'+esc(c)+'</span></label>').join('')+'</fieldset>'
-    : '<label class="answer-label" for="answer">Ta réponse</label><input id="answer" value="'+esc(d.value)+'" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Un nombre ou une fraction"><div class="keys">'+['−','/'].map(k=>'<button type="button" data-key="'+k+'" aria-label="'+(k==='/'?'Insérer une barre de fraction':'Insérer un signe moins')+'">'+k+'</button>').join('')+'</div>';
-  return questionBlock(ex)+'<button class="board-btn" data-act="board">'+icon('pen',19)+'Ouvrir le brouillon'+icon('right',15)+'</button><form id="form">'+input+'<p class="feedback" role="status">'+esc(feedback)+'</p><button class="primary" type="submit">Vérifier ma réponse'+icon('check',19)+'</button></form>'+
+  const ex=exerciseFor(reviewed), d=draft();
+  const input=answerInput(ex,d);
+  if(ex.mode==='written' && d.comparing)return questionBlock(ex)+'<section class="written-review"><h2>Ta réponse</h2><p>'+esc(d.value)+'</p></section>'+correction(ex)+'<button class="primary" data-act="self-solved">Mon raisonnement est correct '+icon('check',18)+'</button><button class="plain" data-act="reveal">Terminer avec le corrigé</button>';
+  return questionBlock(ex)+'<button class="board-btn" data-act="board">'+icon('pen',19)+'Ouvrir le brouillon'+icon('right',15)+'</button><form id="form">'+input+'<p class="feedback" role="status">'+esc(feedback)+'</p><button class="primary" type="submit">'+(ex.mode==='written'?'Comparer au corrigé':'Vérifier ma réponse')+icon('check',19)+'</button></form>'+
     (showConfirm?'<div class="reveal"><strong>Terminer avec le corrigé ?</strong><p>La journée comptera dans ta série comme un défi travaillé avec aide.</p><button class="primary" data-act="reveal">Lire le corrigé</button><button class="plain" data-act="continue">Continuer à chercher</button></div>':'<button class="plain" data-act="ask-correction">'+icon('book',17)+'Voir le corrigé</button>');
 }
 let returnPage='home';
 function result() {
-  const ex=Exercises.forDay(reviewed), item=historyDays[reviewed], solved=item.status==='solved';
+  const ex=exerciseFor(reviewed), item=historyDays[reviewed], solved=item.status==='solved';
   return '<div class="result-banner '+(solved?'success':'guided')+'">'+icon(solved?'check':'book',21)+'<b>'+(solved?'Défi résolu !':'Défi travaillé avec le corrigé')+'</b></div>'+questionBlock(ex)+
-    '<div class="solution"><span>Réponse</span><strong>'+esc(ex.answer)+'</strong></div><section class="steps"><h2>Le raisonnement</h2><ol>'+ex.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></section><p class="note">'+(ex.archive?'Adapté du sujet':'Inspiration')+' · Geipi Polytech '+esc(ex.source)+'</p><button class="primary" data-go="stats">Voir mes statistiques'+icon('stats',18)+'</button>';
+    (localStorage.getItem('writing:'+reviewed)?'<section class="written-review"><h2>Ta réponse</h2><p>'+esc(localStorage.getItem('writing:'+reviewed))+'</p></section>':'')+correction(ex)+'<p class="note">'+(ex.archive?'Sujet':'Inspiration')+' · Geipi Polytech '+esc(ex.source)+'</p><button class="primary" data-go="stats">Voir mes statistiques'+icon('stats',18)+'</button>';
 }
 function render() {
   const isTask=screen==='exercise'||screen==='result';
   $('#header').innerHTML=isTask?'<button class="round" data-act="back" aria-label="Retour">'+icon('left',20)+'</button><b>'+cap(fullDate(reviewed))+'</b><span class="header-spacer"></span>':header(Core.stats(historyDays,day));
   $('#header').className=isTask?'task-head':'';
-  $('#main').innerHTML=({home,stats:statsPage,reminders,exercise,result}[screen])();
+  $('#main').innerHTML=({home,library,stats:statsPage,reminders,exercise,result}[screen])();
   $('#nav').hidden=isTask; $('#nav').innerHTML=isTask?'':navigation();
   $('#main').classList.toggle('task',isTask);
+  if(screen==='library' && $('#session-year')) $('#session-year').onchange=e=>{libraryYear=Number(e.target.value);render();};
   if(screen==='reminders') {
     $('#toggle').onclick=()=>{const c=settings();changeReminder(!(c.enabled&&c.permitted),c.hour,c.minute);};
     $('#hour').onchange=e=>{if(!e.target.value)return;const [h,m]=e.target.value.split(':').map(Number);changeReminder(settings().enabled,h,m);};
   }
-  if(screen==='exercise') {
+  if(screen==='exercise' && $('#form')) {
     const field=$('#answer');
     if(field) field.oninput=()=>{saveDraft({...draft(),value:field.value});$('#main .feedback').textContent='';};
-    else document.querySelectorAll('input[name=option]').forEach(r=>r.onchange=()=>saveDraft({...draft(),value:r.value}));
+    else document.querySelectorAll('input[name=option]').forEach(r=>r.onchange=()=>{const value=r.type==='checkbox'?[...document.querySelectorAll('input[name=option]:checked')].map(n=>n.value).join(''):r.value;saveDraft({...draft(),value});$('#main .feedback').textContent='';});
     $('#form').onsubmit=e=>{e.preventDefault();submit();};
   }
 }
@@ -118,12 +120,14 @@ function finish(status) {
   const d=draft();
   if(native && !native.finish(reviewed,status,d.attempts)) {feedback='Enregistrement impossible. Réessaie.';render();return;}
   if(!native) {historyDays[reviewed] ??= {status,attempts:d.attempts};localStorage.setItem('history-v1',JSON.stringify(historyDays));}
+  if(exerciseFor(reviewed).mode==='written' && d.value)localStorage.setItem('writing:'+reviewed,d.value);
   localStorage.removeItem('draft:'+reviewed); localStorage.removeItem('sheet:'+reviewed);
-  loadHistory(); returnPage='home'; navTo('result');
+  loadHistory(); importLegacy(historyDays); returnPage='home'; navTo('result');
 }
 function submit() {
-  const ex=Exercises.forDay(reviewed), d=draft();
+  const ex=exerciseFor(reviewed), d=draft();
   if(!d.value.trim()) feedback='Saisis ou choisis une réponse pour vérifier.';
+  else if(ex.mode==='written'){saveDraft({...d,attempts:d.attempts+1,comparing:true});render();animatePage();return;}
   else if(!ex.choices && !Core.ratio(d.value)) feedback='Écris un nombre, par exemple −2 ou 3/4.';
   else {
     d.attempts++; saveDraft(d);
@@ -134,11 +138,15 @@ function submit() {
 }
 document.addEventListener('click',e=>{
   const btn=e.target.closest('button'); if(!btn || btn.disabled)return;
-  if(btn.dataset.go){navTo(btn.dataset.go);return;}
+  if(btn.dataset.source){openSource(btn.dataset.source);return;}
+  if(btn.dataset.paper){libraryId=btn.dataset.paper;navTo('library');return;}
+  if(btn.dataset.go){if(btn.dataset.go==='library')libraryId=null;navTo(btn.dataset.go);return;}
   if(btn.dataset.review){reviewed=btn.dataset.review;returnPage='stats';navTo('result');return;}
   if(btn.dataset.month){const d=Core.local(calendar+'-01');d.setMonth(d.getMonth()+Number(btn.dataset.month));calendar=Core.key(d).slice(0,7);render();return;}
   if(btn.dataset.key){const f=$('#answer');f.setRangeText(btn.dataset.key,f.selectionStart,f.selectionEnd,'end');f.dispatchEvent(new Event('input'));f.focus();return;}
   switch(btn.dataset.act){
+    case 'library-back': libraryId=null;navTo('library');break;
+    case 'self-solved': finish('solved');break;
     case 'start': returnPage='home';start();break;
     case 'resume': {const previous=unfinished();if(previous){returnPage='home';start(previous);}break;}
     case 'back': goBack();break;
@@ -150,6 +158,7 @@ document.addEventListener('click',e=>{
 });
 function goBack(){
   if(closeSheet){closeSheet();return true;}
+  if(screen==='library' && libraryId){libraryId=null;navTo('library');return true;}
   if(screen==='home') return false;
   navTo(screen==='result'?returnPage:'home');return true;
 }
@@ -161,6 +170,13 @@ function refreshDay(){
 function openDaily(){refreshDay();if(closeSheet)closeSheet();returnPage='home';start();}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')goBack();});
-setInterval(()=>{if(Core.key(new Date())!==day)refreshDay();},1000);
-loadHistory();render();
+function animatePage(){
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches) $('#main').animate([{opacity:.75,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:170,easing:'ease-out'});
+}
+function watchMidnight(){
+  const next=new Date();next.setHours(24,0,0,80);
+  setTimeout(()=>{refreshDay();watchMidnight();},Math.max(100,next-Date.now()));
+}
+watchMidnight();
+loadHistory();importLegacy(historyDays);render();
 

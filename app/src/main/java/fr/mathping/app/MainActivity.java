@@ -52,7 +52,7 @@ public final class MainActivity extends Activity {
                         && path.matches("/[a-zA-Z0-9_./-]+") && !path.contains("..")) {
                     String mime = path.endsWith(".js") ? "application/javascript" :
                         path.endsWith(".css") ? "text/css" : path.endsWith(".ttf") ? "font/ttf" :
-                        path.endsWith(".svg") ? "image/svg+xml" : "text/html";
+                        path.endsWith(".webp") ? "image/webp" : path.endsWith(".svg") ? "image/svg+xml" : "text/html";
                     try { return new WebResourceResponse(mime, "UTF-8", getAssets().open(path.substring(1))); }
                     catch (IOException ignored) { }
                 }
@@ -113,7 +113,10 @@ public final class MainActivity extends Activity {
                 String entry = "{\"status\":\"" + status + "\",\"attempts\":" + Math.max(0, attempts) + "}";
                 if (!prefs.edit().putString("day:" + day, entry).remove("started:" + day).commit()) return false;
             }
-            if (today) Reminder.cancelVisible(MainActivity.this);
+            if (today) {
+                Reminder.cancelVisible(MainActivity.this);
+                Reminder.schedule(MainActivity.this);
+            }
             return true;
         }
         @JavascriptInterface public String settings() {
