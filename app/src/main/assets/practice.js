@@ -2,7 +2,7 @@
 function loadPractice() {
   const saved=JSON.parse(localStorage.getItem(courseKey('practice-v1')) || 'null');
   if(!saved) return {remaining:[],total:0,solved:0,session:null,courseDeck:true};
-  if(course==='geipi' && !saved.courseDeck){
+  if(interests.length===1 && interests[0]==='geipi' && !saved.courseDeck){
     if(saved.remaining.length){
       for(const ex of coursePool().values()){
         if(ex.level || (!ex.archive && !saved.hasAutomatismes)) saved.remaining.push(ex.id);
@@ -13,7 +13,7 @@ function loadPractice() {
   }
   return saved;
 }
-let practice=course?loadPractice():null;
+let practice=interests.length?loadPractice():null;
 
 function persistPractice() {
   localStorage.setItem(courseKey('practice-v1'), JSON.stringify(practice));
@@ -28,7 +28,7 @@ function dealPractice() {
   if(fresh) practice.remaining=[...coursePool().keys()];
   let available=practice.remaining.filter(id=>id!==daily && (!fresh || id!==previous));
   if(!available.length) available=practice.remaining;
-  const id = available[Math.floor(Math.random()*available.length)];
+  const id=Catalog.draw(available);
   practice.remaining.splice(practice.remaining.indexOf(id),1);
   practice.session.item = {id, value:'', attempts:0, status:null};
   persistPractice();
@@ -48,6 +48,7 @@ function finishPractice(status) {
     persistPractice();
   }
   navTo('practiceResult');
+  Feedback.result(status==='solved'?'solved':'guided');
 }
 function practiceResult() {
   const {item,count,solved}=practice.session;

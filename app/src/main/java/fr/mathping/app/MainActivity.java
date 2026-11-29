@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -23,6 +24,7 @@ import org.json.JSONObject;
 
 public final class MainActivity extends Activity {
     private WebView web;
+    private FrameLayout viewport;
     private boolean ready;
     private boolean openDaily;
     private boolean awaitingInstallPermission;
@@ -45,8 +47,9 @@ public final class MainActivity extends Activity {
         UpdateJob.schedule(this);
         openDaily = "fr.mathping.app.DAILY".equals(getIntent().getAction());
         web = new WebView(this);
-        FrameLayout viewport = new FrameLayout(this);
+        viewport = new FrameLayout(this);
         viewport.addView(web);
+        applyAppearance();
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
             // Size the WebView itself so fixed HTML headers and sheets stay inside the safe area.
@@ -88,6 +91,25 @@ public final class MainActivity extends Activity {
         });
         web.loadUrl(HOME_URL);
     }
+    private boolean nightMode() {
+        return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES;
+    }
+    private void applyAppearance() {
+        int paper=getColor(R.color.app_paper);
+        web.setBackgroundColor(paper);
+        viewport.setBackgroundColor(paper);
+        getWindow().setStatusBarColor(paper);
+        getWindow().setNavigationBarColor(paper);
+        androidx.core.view.WindowInsetsControllerCompat controller =
+            androidx.core.view.WindowCompat.getInsetsController(getWindow(), viewport);
+        controller.setAppearanceLightStatusBars(!nightMode());
+        controller.setAppearanceLightNavigationBars(!nightMode());
+        if(ready) web.evaluateJavascript("window.syncAppearance?.()",null);
+    }
+    @Override public void onConfigurationChanged(Configuration config) {
+        super.onConfigurationChanged(config);
+        applyAppearance();
+    }
     private void refresh() {
         if (!ready) return;
         String command = openDaily ? "window.openDaily?.()" : "window.refreshDay?.()";
@@ -116,6 +138,7 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onResume() {
         super.onResume();
+        if(ready) web.evaluateJavascript("window.syncAppearance?.()",null);
         refresh();
         if (awaitingInstallPermission) {
             awaitingInstallPermission=false;
@@ -154,6 +177,15 @@ public final class MainActivity extends Activity {
         }
     }
     private final class Bridge {
+        @JavascriptInterface public boolean prefersDark() { return nightMode(); }
+        @JavascriptInterface public boolean reduceMotion() {
+            return Settings.Global.getFloat(getContentResolver(),Settings.Global.ANIMATOR_DURATION_SCALE,1f)==0f;
+        }
+        @JavascriptInterface public boolean soundAllowed() {
+            android.media.AudioManager audio=getSystemService(android.media.AudioManager.class);
+            return audio!=null && audio.getRingerMode()==android.media.AudioManager.RINGER_MODE_NORMAL
+                && audio.getStreamVolume(android.media.AudioManager.STREAM_MUSIC)>0;
+        }
         private final SharedPreferences prefs = Reminder.prefs(MainActivity.this);
         @JavascriptInterface public String updateVersion() { return AppUpdates.ready(MainActivity.this); }
         @JavascriptInterface public void checkForUpdate() {

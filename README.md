@@ -4,11 +4,13 @@ Un exercice de maths par jour sur Android, de la seconde au concours Geipi Polyt
 
 **[Télécharger Math-Ping pour Android](https://hashk014.github.io/math-ping/)** · [APK directe](https://github.com/hashk014/math-ping/releases/latest/download/Math-Ping.apk) · [Versions et empreintes SHA-256](https://github.com/hashk014/math-ping/releases)
 
-<img src="docs/accueil.png" width="255" alt="Le défi du jour et le suivi de la semaine"> <img src="docs/statistiques.png" width="255" alt="Calendrier des défis résolus seul ou avec le corrigé">
+<img src="docs/accueil.png" width="230" alt="Le défi du jour en thème clair"> <img src="docs/accueil-nuit.png" width="230" alt="Le même défi en thème sombre"> <img src="docs/statistiques.png" width="230" alt="Calendrier des défis">
 
 ## Dans l’application
 
-Au premier lancement, choisis Seconde, Première, Terminale ou Préparation concours Geipi Polytech. Chaque parcours contient **384 automatismes corrigés**. Les niveaux Première et Terminale ciblent la spécialité maths de la voie générale. Tu peux changer de parcours dans Statistiques et retrouver ta session de révision libre en revenant au parcours précédent. Le calendrier est commun et un défi déjà commencé conserve sa question. L’application fonctionne hors ligne sur Android 8 ou ultérieur avec un WebView à jour. [Programmes de mathématiques du lycée](https://eduscol.education.gouv.fr/5817/programmes-et-ressources-en-mathematiques-voie-gt)
+Au lancement, coche les parcours qui t’intéressent parmi Seconde, Première, Terminale et Préparation concours Geipi Polytech. Chaque parcours contient **384 automatismes corrigés**. Les niveaux Première et Terminale ciblent la spécialité maths de la voie générale. Chaque question disponible dans la sélection a la même chance de sortir. Le défi du jour reste stable après réouverture et le tour se déroule sans doublon. Le calendrier est commun et tu retrouves ta révision libre lorsque tu reviens à une sélection précédente. Modifie tes parcours dans Statistiques. L’application fonctionne hors ligne sur Android 8 ou ultérieur avec un WebView à jour. [Programmes de mathématiques du lycée](https://eduscol.education.gouv.fr/5817/programmes-et-ressources-en-mathematiques-voie-gt)
+
+L’interface et le brouillon suivent le thème clair ou sombre du téléphone. De courtes notes rythment les sélections et les réponses. Tu peux les couper dans **Statistiques → Sons de l’application**. La réussite déclenche une envolée de confettis en papier qui respecte le réglage de réduction des animations.
 
 Le parcours concours inclut également les annales suivantes.
 

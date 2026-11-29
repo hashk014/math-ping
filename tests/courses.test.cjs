@@ -18,6 +18,18 @@ const expected={
   geipi:(n,a,b)=>[(10*a-b)*(10*a+b),b+'/'+(a+b),(b+1)+'/'+(a*(a+b+1)),3*a-2*b,
     1+a*b,a+'/'+b,2*a*b,b+'/'+(a+b),(a*b)+'/'+((a+b)*(a+b-1)),b,-(a+2*b),b]
 };
+test('mixed interests draw from the union, with no duplicate course or exercise',()=>{
+  const pool=Courses.combine(['geipi','terminale','geipi']);
+  assert.equal(pool.size,1062);
+  assert.deepEqual(Courses.selection(['geipi','terminale']),['terminale','geipi']);
+  const entries={}, history={}, seen=new Set();
+  for(let i=0;i<pool.size;i++){
+    const day=Core.fromOrdinal(22000+i), pick=Catalog.next(day,entries,history,{},pool);
+    assert.ok(pool.has(pick.id) && !seen.has(pick.id));
+    seen.add(pick.id); entries[day]=pick; history[day]={status:'solved'};
+  }
+  assert.equal(Catalog.session(entries,history,pool).round,2);
+});
 for(const [level,pool] of Courses.pools){
   test(level+' contains 384 distinct automatismes with exact corrections and offline maths',()=>{
     const autos=[...pool.values()].filter(ex=>!ex.archive);
@@ -42,7 +54,7 @@ for(const [level,pool] of Courses.pools){
     const seen=new Set();
     for(let n=0;n<pool.size;n++){
       const date=Core.fromOrdinal(Core.ordinal('2026-01-01')+n);
-      const pick=Catalog.next(date,entries,history,'seed',{},pool);
+      const pick=Catalog.next(date,entries,history,{},pool);
       assert.ok(pool.has(pick.id) && !seen.has(pick.id));
       assert.equal(pick.round,1);
       seen.add(pick.id);entries[date]=pick;history[date]={status:'solved'};

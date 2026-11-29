@@ -1,11 +1,11 @@
 const reservations=JSON.parse(localStorage.getItem('annales-dates-v2') || '{}');
-let course=localStorage.getItem('course-v1');
-if(!Courses.pools.has(course)) course=null;
-function courseKey(key){return course==='geipi'?key:key+':'+course;}
-function coursePool(){return Courses.pools.get(course);}
-let deckSeed=localStorage.getItem('annales-seed');
-if(!deckSeed){deckSeed=String(crypto.getRandomValues(new Uint32Array(1))[0]);localStorage.setItem('annales-seed',deckSeed);}
-let libraryYear=course==='geipi'?2026:'auto', libraryId=null, libraryTopic=null;
+let interests=Courses.selection(JSON.parse(localStorage.getItem('interests-v1') || 'null') || [localStorage.getItem('course-v1')]);
+let activePool=Courses.combine(interests);
+function courseKey(key){const mix=interests.join('+');return mix==='geipi'?key:key+':'+mix;}
+function coursePool(){return activePool;}
+function courseNames(){return interests.map(id=>id==='geipi'?'Geipi Polytech':Courses.labels[id]).join(' + ');}
+function defaultCollection(){return interests.length===1 && interests[0]==='geipi'?2026:'auto';}
+let libraryYear=defaultCollection(), libraryId=null, libraryTopic=null;
 function persistReservations(){localStorage.setItem('annales-dates-v2',JSON.stringify(reservations));}
 function importLegacy(history) {
   const mapped=['2021-I-2','2025-III-3','2022-III-5',null,null,null,null,'2024-VI-A','2025-IV-B','2026-II-3','2022-III-2','2023-I-B'];
@@ -24,7 +24,8 @@ function legacyDate(date){
 }
 let previews=JSON.parse(localStorage.getItem(courseKey('annales-previews')) || '{}');
 function allocation(date){
-  const pick=Catalog.next(date,reservations,historyDays,deckSeed+'/'+course,previews,coursePool());
+  if(reservations[date]) return {...reservations[date],date};
+  const pick=Catalog.next(date,mixReservations(),historyDays,previews,coursePool());
   if(date===day && pick.date===date && !reservations[date]){
     if(previews.round!==pick.round) previews={round:pick.round,seen:{}};
     if(previews.seen[pick.id]!==date){
@@ -34,6 +35,11 @@ function allocation(date){
   }
   return pick;
 }
+function mixReservations(){
+  const mix=interests.join('+');
+  return Object.fromEntries(Object.entries(reservations).filter(([,r])=>
+    (r.mix || Catalog.items.get(r.id)?.level || 'geipi')===mix));
+}
 function exerciseFor(date){
   if(legacyDate(date))return Exercises.forDay(date);
   return Catalog.items.get(allocation(date).id);
@@ -41,16 +47,20 @@ function exerciseFor(date){
 function reserve(date){
   if(legacyDate(date))return date;
   const pick=allocation(date);
-  if(!reservations[pick.date]){reservations[pick.date]={id:pick.id,round:pick.round};persistReservations();}
+  if(!reservations[pick.date]){reservations[pick.date]={id:pick.id,round:pick.round,mix:interests.join('+')};persistReservations();}
   return pick.date;
 }
 function progressCard(){
-  const pool=coursePool(), {round,done}=Catalog.session(reservations,historyDays,pool);
-  return '<section class="collection-progress"><div><span>'+esc(Courses.labels[course])+'</span><strong>'+done.size+' / '+pool.size+'</strong></div><progress value="'+done.size+'" max="'+pool.size+'"></progress><small>Tour '+round+' · '+(course==='geipi'?'Annales et automatismes':'Automatismes')+'</small><button class="assist-action" data-go="courses">Changer de parcours</button></section>';
+  const pool=coursePool(), {round,done}=Catalog.session(mixReservations(),historyDays,pool);
+  return '<section class="collection-progress"><div><span>'+esc(courseNames())+'</span><strong>'+done.size+' / '+pool.size+'</strong></div><progress value="'+done.size+'" max="'+pool.size+'"></progress><small>Tour '+round+' · '+(interests.includes('geipi')?'Annales et automatismes':'Automatismes')+'</small><button class="assist-action" data-go="courses">Modifier mes parcours</button></section>';
 }
 function libraryRows(items){
   const done=new Set(Object.entries(reservations).filter(([date])=>historyDays[date]).map(([,entry])=>entry.id));
-  return items.map(ex=>'<button data-paper="'+ex.id+'"><b>'+ex.ref+'</b><span>'+mathText(ex.ask)+'</span>'+icon(done.has(ex.id)?'check':'right',15)+'</button>').join('');
+  return items.map(ex=>{
+    const level=ex.level && ex.level!=='geipi'?Courses.labels[ex.level]:'Geipi';
+    const origin=interests.length>1 && !ex.archive?'<small>'+level+'</small>':'';
+    return '<button data-paper="'+ex.id+'"><b>'+origin+ex.ref+'</b><span>'+mathText(ex.ask)+'</span>'+icon(done.has(ex.id)?'check':'right',15)+'</button>';
+  }).join('');
 }
 function library(){
   const all=[...coursePool().values()];
@@ -67,7 +77,7 @@ function library(){
     groups.get(ex.topic).push(ex);
   }
   const topics=[...groups].map(([topic,items])=>'<details name="topics" class="fold topic-list" '+(topic===libraryTopic?'open':'')+'><summary data-topic="'+esc(topic)+'">'+esc(topic)+'<small>'+items.length+'</small></summary><div class="archive-list">'+(topic===libraryTopic?libraryRows(items):'')+'</div></details>').join('');
-  return (course==='geipi'?'<h1>Annales</h1><label for="session-year">Collection</label><select id="session-year">'+[2026,2025,2024,2023,2022,2021].map(y=>'<option '+(y===libraryYear?'selected':'')+'>'+y+'</option>').join('')+'<option value="auto" '+(libraryYear==='auto'?'selected':'')+'>Automatismes Math-Ping</option></select>':'<div class="page-date">'+esc(Courses.labels[course])+'</div><h1>Automatismes</h1>')+
+  return (interests.includes('geipi')?'<h1>'+(interests.length===1?'Annales':'Exercices')+'</h1><label for="session-year">Collection</label><select id="session-year">'+[2026,2025,2024,2023,2022,2021].map(y=>'<option '+(y===libraryYear?'selected':'')+'>'+y+'</option>').join('')+'<option value="auto" '+(libraryYear==='auto'?'selected':'')+'>Automatismes Math-Ping</option></select>':'<div class="page-date">'+esc(courseNames())+'</div><h1>Automatismes</h1>')+
     '<div class="section-line"><h2>Par thème</h2><small>'+rows.filter(e=>done.has(e.id)).length+' / '+rows.length+' terminées</small></div>'+topics;
 }
 function sourceLink(ex){

@@ -29,6 +29,14 @@ const Courses = (() => {
       Catalog.items.set(id,ex);
     }
   }
-  return {labels,pools,counts,family};
+  function selection(ids) {
+    return [...pools.keys()].filter(id=>ids.includes(id));
+  }
+  function combine(ids) {
+    const questions=new Map();
+    for(const id of selection(ids)) for(const [key,ex] of pools.get(id)) questions.set(key,ex);
+    return questions;
+  }
+  return {labels,pools,counts,family,selection,combine};
 })();
 if(typeof module!=='undefined') module.exports=Courses;

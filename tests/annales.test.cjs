@@ -27,14 +27,14 @@ test('unanswered work stays reserved, missed dates consume nothing and two compl
   for(let round=1;round<=2;round++){
     const size=Catalog.items.size, seen=new Set(),offset=(round-1)*(size+6);
     for(let i=0;i<size;i++){
-      const day=date(offset+i),choice=Catalog.next(day,dates,history,'a');
+      const day=date(offset+i),choice=Catalog.next(day,dates,history);
       assert.equal(choice.round,round);
       assert.ok(!seen.has(choice.id));seen.add(choice.id);
       dates[day]={round,id:choice.id};
-      assert.deepEqual(Catalog.next(day,dates,history,'a'),choice);
+      assert.deepEqual(Catalog.next(day,dates,history),choice);
       if(i)history[day]={status:i%2?'solved':'guided'};
     }
-    const pending=Catalog.next(date(offset+size+5),dates,history,'a');
+    const pending=Catalog.next(date(offset+size+5),dates,history);
     assert.equal(pending.date,date(offset));
     history[pending.date]={status:'guided'};
     assert.equal(Catalog.session(dates,history).round,round+1);
@@ -42,16 +42,16 @@ test('unanswered work stays reserved, missed dates consume nothing and two compl
 });
 test('daily previews stay stable and visit every unseen question before recycling unstarted previews',()=>{
   const previews={round:1,seen:{}};
-  let firstId;
+
   for(let i=0;i<Catalog.items.size;i++){
     const day=Core.fromOrdinal(Core.ordinal('2026-11-28')+i);
-    const pick=Catalog.next(day,{},{},'preview',previews);
-    if(!i) firstId=pick.id;
+    const pick=Catalog.next(day,{},{},previews);
+
     assert.equal(previews.seen[pick.id],undefined);
     previews.seen[pick.id]=day;
-    assert.deepEqual(Catalog.next(day,{},{},'preview',previews),pick);
+    assert.deepEqual(Catalog.next(day,{},{},previews),pick);
   }
-  assert.equal(Catalog.next('2028-01-01',{},{},'preview',previews).id,firstId);
+  assert.ok(Catalog.items.has(Catalog.next('2028-01-01',{},{},previews).id));
 });
 test('all published formulae compile offline with accessible MathML',()=>{
   const katex=require('../app/src/main/assets/katex/katex.min.js');

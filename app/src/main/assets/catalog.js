@@ -30,7 +30,14 @@ const Catalog = (() => {
     if(done.size===pool.size) {round++; current=[]; done=new Set();}
     return {round,current,done};
   }
-  function next(date,entries,history,seed,previews={},course=items) {
+  function draw(values) {
+    if(!values.length) throw Error('Tirage vide');
+    const range=0x100000000, cutoff=range-range%values.length;
+    const sample=new Uint32Array(1);
+    do { crypto.getRandomValues(sample); } while(sample[0]>=cutoff);
+    return values[sample[0]%values.length];
+  }
+  function next(date,entries,history,previews={},course=items) {
     if(entries[date]) return {...entries[date],date};
     const {round,current}=session(entries,history,course);
     const reserved=new Set(current.map(([,e])=>e.id));
@@ -42,15 +49,9 @@ const Catalog = (() => {
     const seen=previews.round===round ? previews.seen : {};
     const today=available.find(id=>seen[id]===date);
     if(today) return {id:today,round,date};
-    // Give every unseen question a turn before redisplaying a skipped preview.
-    const oldest=available.reduce((min,id)=>!seen[id] || seen[id]<min ? (seen[id]||'') : min,'9999-12-31');
-    const candidates=available.filter(id=>(seen[id]||'')===oldest);
-    let hash=2166136261;
-    for(const c of seed+'/'+date+'/'+round) hash=Math.imul(hash^c.charCodeAt(0),16777619);
-    const last=Object.entries(entries).filter(([d])=>d<date).sort(([a],[b])=>b.localeCompare(a))[0]?.[1].id;
-    const pool=candidates.length>1 ? candidates.filter(id=>id!==last) : candidates;
-    return {id:pool[(hash>>>0)%pool.length], round,date};
+    const unseen=available.filter(id=>!seen[id]);
+    return {id:draw(unseen.length?unseen:available),round,date};
   }
-  return {items,add,next,session};
+  return {items,add,next,session,draw};
 })();
 if(typeof module!=='undefined') module.exports=Catalog;

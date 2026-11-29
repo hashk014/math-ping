@@ -1,0 +1,37 @@
+/* Resource-backed night palette. The canvas keeps its stored ink colours. */
+:root{
+  color-scheme:dark;
+  --paper:#111624;--surface:#1b2233;--ink:#f1f3fc;--muted:#acb8cf;--line:#354058;
+  --blue:#a8bcff;--lime:#d8efa9;--orange:#ffba83;--white:#1b2233;
+  --course-active:#253252;--course-edge:#a8bcff;--hero-shadow:#080a1266;
+  --inset:#242d42;--blue-wash:#253353;--green-wash:#293f38;--green-text:#c3ebbc;
+}
+#nav button{color:var(--muted)}
+#nav button[aria-current]{background:var(--blue-wash);color:var(--blue)}
+.hero .figure{background-color:#172751;background-image:linear-gradient(180deg,#1b275b21 35%,#101a38a0),url(ping.webp)}
+.paper-tab{background:#182641ee;color:#e7edff}
+.primary{background:#adbeff;color:#15213e;box-shadow:0 3px 0 #6475b1}
+.primary:disabled{background:#2e364a;color:#9aa7bd;box-shadow:none}
+.course-option:nth-of-type(1) .course-symbol{background:#304338;color:#d8efa9}
+.course-option:nth-of-type(2) .course-symbol{background:#2d3a5d;color:#bbccff}
+.course-option:nth-of-type(3) .course-symbol{background:#483829;color:#ffd0a0}
+.course-option:nth-of-type(4) .course-symbol{background:#3a3355;color:#e1d9ff}
+.streak,.streak-panel{background:#382c29;color:#ffc6a0;border-color:#524039}
+.streak-panel span,.flame{color:#ffbc8c}.flame{background:#513930}
+.week-day.current b{background:var(--blue);color:var(--paper)}
+.week-day.done b,.date-cell.solved,.legend i,.result-banner.success{background:var(--green-wash);color:var(--green-text)}
+.date-cell.guided,.legend span:nth-child(2) i,.result-banner.guided{background:#34395c;color:#d5d7ff}
+.topic,.formula,.problem h2.math-statement,.steps .method-start,.collection-progress,#app-update:not([hidden]){background:var(--blue-wash);color:#d7e2ff;border-color:#425578}
+.topic i{background:var(--blue)}
+#app-update button{color:var(--blue)}
+.numbers,.calendar,.prefs,.written-review,.choices label,.round,.model,.source-page,.archive-list,.inline-figure,.tool-menu,.tools button,#session-year,#answer{background:var(--surface);color:var(--ink);border-color:var(--line)}
+#answer:focus,.choices label:has(:checked){border-color:var(--blue)}
+#answer::placeholder{color:#a5b0c4}
+.choices label:has(:checked),.tools button[aria-pressed=true],.tool-menu button[aria-pressed=true],#hour{background:var(--blue-wash);color:var(--blue)}
+#hour,.switch{color:var(--ink)}
+.switch{background:#546078}.switch[aria-checked=true]{background:#829af1}
+.feedback,#wipe-confirm{color:#ffc09c}
+.collection-progress progress,progress::-webkit-progress-bar{background:#121c32}
+.paper{border-color:var(--line);background-color:#191f30;background-image:linear-gradient(#2a344a 1px,transparent 1px),linear-gradient(90deg,#2a344a 1px,transparent 1px)}
+.paper canvas{filter:invert(1) hue-rotate(165deg)}
+.scan-view{background:#0d111c}

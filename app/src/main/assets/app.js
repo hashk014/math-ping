@@ -1,6 +1,7 @@
 const $ = selector => document.querySelector(selector);
 const native = window.MathPing;
-let day = Core.key(new Date()), screen = course?'home':'courses', reviewed = day, calendar = day.slice(0,7);
+let day = Core.key(new Date()), screen = interests.length?'home':'courses', reviewed = day, calendar = day.slice(0,7);
+let pendingInterests=[...interests];
 let dailyAfterChoice=false;
 let historyDays = {}, closeSheet = null, feedback = '', showConfirm = false;
 const dateText = (s, options) => Core.local(s).toLocaleDateString('fr-FR', options);
@@ -32,6 +33,7 @@ function unfinished() {
     .filter(k=>k<day && !historyDays[k]).sort().pop();
 }
 function navTo(next) {
+  if(next==='courses') pendingInterests=[...interests];
   screen = next; feedback=''; showConfirm=false;
   if (next === 'stats') calendar=day.slice(0,7);
   render(); animatePage(); window.scrollTo(0,0);
@@ -48,7 +50,7 @@ function header(s) {
   return '<div class="wordmark"><img src="badge.webp" alt="">Math-Ping</div><span class="streak" role="img" aria-label="Série de '+s.streak+' jours">'+icon('fire',19)+' '+s.streak+'</span>';
 }
 function navigation() {
-  return [['home','today','Aujourd’hui'],['library','book',course==='geipi'?'Annales':'Exercices'],['stats','stats','Statistiques']].map(([id,img,label])=>
+  return [['home','today','Aujourd’hui'],['library','book',defaultCollection()===2026?'Annales':'Exercices'],['stats','stats','Statistiques']].map(([id,img,label])=>
     '<button data-go="'+id+'" '+(screen===id?'aria-current="page"':'')+'>'+icon(img,22)+'<span>'+label+'</span></button>').join('');
 }
 function coursePicker() {
@@ -58,17 +60,20 @@ function coursePicker() {
     terminale:['∫','Spécialité maths · Analyse et probabilités'],
     geipi:['π','Automatismes et annales du concours']
   };
-  return '<h1>Choisis ton parcours</h1><p class="course-intro">Un défi par jour et des révisions à ton niveau.</p><div class="course-list">'+
-    Object.entries(Courses.labels).map(([id,label])=>'<button data-course="'+id+'" '+(course===id?'aria-current="true"':'')+'><span class="course-symbol" aria-hidden="true">'+descriptions[id][0]+'</span><span><b>'+esc(label)+'</b><small>'+descriptions[id][1]+'</small></span>'+icon(course===id?'check':'right',18)+'</button>').join('')+'</div>'+
-    (reservations[day] || legacyDate(day)?'<p class="note">Ton défi déjà commencé reste disponible. Le parcours choisi s’applique dès la prochaine question de révision libre.</p>':'');
+  return '<h1>Qu’est-ce que tu veux réviser ?</h1><p class="course-intro">Coche un ou plusieurs parcours. Chaque jour, une question est tirée au sort parmi ta sélection.</p><fieldset class="course-list"><legend class="sr">Mes parcours</legend>'+
+    Object.entries(Courses.labels).map(([id,label])=>'<label class="course-option"><input type="checkbox" data-course="'+id+'" '+(pendingInterests.includes(id)?'checked':'')+'><span class="course-symbol" aria-hidden="true">'+descriptions[id][0]+'</span><span class="course-copy"><b>'+esc(label)+'</b><small>'+descriptions[id][1]+'</small></span><span class="course-tick" aria-hidden="true">'+icon('check',15)+'</span></label>').join('')+'</fieldset>'+
+    (reservations[day] || legacyDate(day)?'<p class="note">Le défi déjà commencé est conservé.</p>':'')+
+    '<button class="primary course-save" data-act="save-interests" '+(!pendingInterests.length?'disabled':'')+'>'+(interests.length?'Enregistrer ma sélection':'Découvrir mon défi')+icon('arrow',18)+'</button>';
 }
-function chooseCourse(id) {
-  if(!Courses.pools.has(id)) return;
-  localStorage.setItem('course-v1',id);
-  course=id;
+function saveInterests() {
+  if(!pendingInterests.length) return;
+  Feedback.sound('enter');
+  interests=Courses.selection(pendingInterests);
+  localStorage.setItem('interests-v1',JSON.stringify(interests));
+  activePool=Courses.combine(interests);
   practice=loadPractice();
   previews=JSON.parse(localStorage.getItem(courseKey('annales-previews')) || '{}');
-  libraryYear=id==='geipi'?2026:'auto';libraryId=null;libraryTopic=null;
+  libraryYear=defaultCollection();libraryId=null;libraryTopic=null;
   if(dailyAfterChoice){dailyAfterChoice=false;start();} else navTo('home');
 }
 function week() {
@@ -86,9 +91,10 @@ function home() {
   const practiceLabel=practice.session?'Reprendre ma session':'Révision libre';
   const dailyLabel=done?'Revoir mon défi':localStorage.getItem('draft:'+day)?'Reprendre le défi':'Commencer le défi';
   const mainAction=done?'practice':'start', secondAction=done?'start':'practice';
+  const origin=ex.archive?'Annale '+ex.source.slice(0,4):ex.level && ex.level!=='geipi'?Courses.labels[ex.level]:'Geipi Polytech';
   return '<div class="page-date">'+cap(fullDate(day))+'</div><h1>'+(done?'Défi terminé !':'Le défi du jour')+'</h1>'+
-    '<article class="hero"><div class="figure" aria-hidden="true"></div><div class="hero-body"><p class="hero-topic">'+esc(ex.topic)+' · '+(ex.archive?'Annale '+ex.source.slice(0,4):esc(Courses.labels[ex.level || 'geipi']))+'</p><h2>'+esc(ex.title)+'</h2>'+
-    '<button class="primary" data-act="'+mainAction+'">'+(done?practiceLabel:dailyLabel)+'</button>'+
+    '<article class="hero"><div class="figure"><span class="paper-tab">'+icon(ex.archive?'book':'pen',14)+esc(origin)+'</span></div><div class="hero-body"><p class="hero-topic">'+esc(ex.topic)+'</p><h2>'+esc(ex.title)+'</h2>'+
+    '<button class="primary" data-act="'+mainAction+'">'+(done?practiceLabel:dailyLabel)+icon('arrow',18)+'</button>'+
     '<button class="quiet-action" data-act="'+secondAction+'">'+(done?dailyLabel:practiceLabel)+'</button></div></article>'+
     (previous?'<button class="quiet-action" data-act="resume">Reprendre le défi du '+dateText(previous,{day:'numeric',month:'long'})+'</button>':'')+week();
 }
@@ -96,6 +102,9 @@ let manualUpdateStatus='';
 function updateSettings() {
   if(!native?.checkForUpdate) return '';
   return '<details id="update-prefs" class="fold"><summary>Mises à jour</summary><p id="update-status" class="note" role="status"></p><button id="update-action" class="assist-action"></button></details>';
+}
+function soundSettings(){
+  return '<div class="sound-pref"><span id="sound-label">'+icon('sound',18)+'Sons de l’application</span><button data-act="sound" class="switch" role="switch" aria-labelledby="sound-label" aria-checked="'+Feedback.enabled()+'"><i></i></button></div>';
 }
 function manualUpdateFinished(status) {
   manualUpdateStatus=status;
@@ -113,7 +122,7 @@ function statsPage() {
   return '<div class="page-date">'+icon('stats',15)+'Mon entraînement</div><h1>Statistiques</h1><section class="streak-panel"><div class="flame">'+icon('fire',34)+'</div><div><span>Série actuelle</span><h2>'+s.streak+' jour'+(s.streak>1?'s':'')+'</h2></div></section>'+
     '<div class="numbers">'+[['trophy',s.best,'Record en jours'],['book',s.total,'Défis terminés'],['target',s.solved,'Résolus seul']].map(([i,v,t])=>'<div>'+icon(i,19)+'<b>'+v+'</b><small>'+t+'</small></div>').join('')+'</div>'+
     (practice.total?'<p class="session-count">Révision libre · '+practice.total+' question'+(practice.total>1?'s':'')+' travaillée'+(practice.total>1?'s':'')+', dont '+practice.solved+' sans aide</p>':'')+
-    '<section class="calendar"><div class="section-line"><h2>'+cap(dateText(first,{month:'long',year:'numeric'}))+'</h2><div><button class="round" data-month="-1" aria-label="Mois précédent">'+icon('left',17)+'</button><button class="round" data-month="1" aria-label="Mois suivant" '+(calendar>=day.slice(0,7)?'disabled':'')+'>'+icon('right',17)+'</button></div></div><div class="calendar-grid">'+['L','M','M','J','V','S','D'].map(n=>'<small>'+n+'</small>').join('')+tiles.join('')+'</div><div class="legend"><span><i></i>Résolu seul</span><span><i></i>Avec corrigé</span></div></section><p class="note">'+(s.total?'Touche un jour terminé pour retrouver son corrigé.':'Ton premier défi terminé apparaîtra dans le calendrier.')+'</p>'+progressCard()+reminders()+updateSettings();
+    '<section class="calendar"><div class="section-line"><h2>'+cap(dateText(first,{month:'long',year:'numeric'}))+'</h2><div><button class="round" data-month="-1" aria-label="Mois précédent">'+icon('left',17)+'</button><button class="round" data-month="1" aria-label="Mois suivant" '+(calendar>=day.slice(0,7)?'disabled':'')+'>'+icon('right',17)+'</button></div></div><div class="calendar-grid">'+['L','M','M','J','V','S','D'].map(n=>'<small>'+n+'</small>').join('')+tiles.join('')+'</div><div class="legend"><span><i></i>Résolu seul</span><span><i></i>Avec corrigé</span></div></section><p class="note">'+(s.total?'Touche un jour terminé pour retrouver son corrigé.':'Ton premier défi terminé apparaîtra dans le calendrier.')+'</p>'+progressCard()+reminders()+soundSettings()+updateSettings();
 }
 function reminders() {
   const conf=settings(), enabled=conf.enabled && conf.permitted;
@@ -172,6 +181,12 @@ function render() {
   refreshUpdate();
   $('#nav').hidden=isTask || screen==='courses'; $('#nav').innerHTML=$('#nav').hidden?'':navigation();
   $('#main').classList.toggle('task',isTask);
+  $('#main').dataset.screen=screen;
+  if(screen==='courses') $('.course-list').onchange=e=>{
+    pendingInterests=[...document.querySelectorAll('[data-course]:checked')].map(input=>input.dataset.course);
+    $('.course-save').disabled=!pendingInterests.length;
+    Feedback.sound(e.target.checked?'select':'deselect');
+  };
   if(screen==='library' && $('#session-year')) $('#session-year').onchange=e=>{libraryTopic=null;libraryYear=e.target.value==='auto'?'auto':Number(e.target.value);render();};
   if(screen==='stats') {
     $('#reminder-prefs').open=!!reminderOpen;
@@ -200,6 +215,7 @@ function finish(status) {
   if(exerciseFor(reviewed).mode==='written' && d.value)localStorage.setItem('writing:'+reviewed,d.value);
   localStorage.removeItem('draft:'+reviewed); localStorage.removeItem('sheet:'+reviewed);
   loadHistory(); importLegacy(historyDays); returnPage='home'; navTo('result');
+  Feedback.result(status==='solved'?'daily':'guided');
 }
 function submit() {
   const ex=currentExercise(), d=draft();
@@ -218,6 +234,7 @@ function submit() {
     feedback='Pas encore. Reprends ton calcul ou consulte le corrigé.';
   }
   $('#main .feedback').textContent=feedback;
+  Feedback.retry();
 }
 document.addEventListener('click',e=>{
   const topic=e.target.closest('summary[data-topic]');
@@ -226,13 +243,20 @@ document.addEventListener('click',e=>{
     topic.nextElementSibling.innerHTML=libraryRows(rows);
   }
   const btn=e.target.closest('button'); if(!btn || btn.disabled)return;
-  if(btn.dataset.course){chooseCourse(btn.dataset.course);return;}
   if(btn.dataset.source){openSource(btn.dataset.source);return;}
   if(btn.dataset.paper){libraryId=btn.dataset.paper;libraryTopic=Catalog.items.get(libraryId).topic;navTo('library');return;}
   if(btn.dataset.go){if(btn.dataset.go==='library')libraryId=null;navTo(btn.dataset.go);return;}
   if(btn.dataset.review){reviewed=btn.dataset.review;returnPage='stats';navTo('result');return;}
   if(btn.dataset.month){const d=Core.local(calendar+'-01');d.setMonth(d.getMonth()+Number(btn.dataset.month));calendar=Core.key(d).slice(0,7);render();return;}
   switch(btn.dataset.act){
+    case 'sound': {
+      const enable=!Feedback.enabled();
+      localStorage.setItem('sounds-v1',enable?'on':'off');
+      btn.setAttribute('aria-checked',String(enable));
+      if(enable) Feedback.sound('select');
+      break;
+    }
+    case 'save-interests': saveInterests();break;
     case 'check-update': manualUpdateStatus='checking';refreshUpdate();native.checkForUpdate();break;
     case 'install-update': native?.installReadyUpdate?.();break;
     case 'library-back': libraryId=null;navTo('library');break;
@@ -262,7 +286,7 @@ function goBack(){
     return true;
   }
   if(screen==='courses'){
-    if(!course) return false;
+    if(!interests.length) return false;
     navTo('stats');return true;
   }
   if(screen==='home') return false;
@@ -273,11 +297,11 @@ function refreshDay(){
   if(now!==day){day=now;calendar=now.slice(0,7);loadHistory();if(screen!=='exercise' && screen!=='result' && !practicing())render();return;}
   loadHistory();if(!closeSheet && screen!=='exercise' && screen!=='practice')render();
 }
-function openDaily(){refreshDay();if(closeSheet)closeSheet();returnPage='home';if(!course){dailyAfterChoice=true;return;}start();}
+function openDaily(){refreshDay();if(closeSheet)closeSheet();returnPage='home';if(!interests.length){dailyAfterChoice=true;return;}start();}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')goBack();});
 function animatePage(){
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches) $('#main').animate([{opacity:.75,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:170,easing:'ease-out'});
+  if(!Feedback.reduced()) $('#main').animate([{opacity:.75,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:170,easing:'ease-out'});
 }
 function watchMidnight(){
   const next=new Date();next.setHours(24,0,0,80);

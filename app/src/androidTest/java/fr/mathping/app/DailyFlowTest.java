@@ -39,7 +39,7 @@ public class DailyFlowTest {
     }
     private void enterConcours() throws Exception {
         waitFor("document.readyState==='complete' && (!!document.querySelector('[data-course=geipi]') || !!document.querySelector('[data-act=start]'))");
-        js("document.querySelector('[data-course=geipi]')?.click()");
+        js("if(document.querySelector('[data-course=geipi]')){document.querySelector('[data-course=geipi]').click();document.querySelector('.course-save').click()}");
     }
     @Test public void manualUpdateCheckReportsItsOutcomeAfterARecentCheck() throws Exception {
         Context context=instrumentation.getTargetContext();
@@ -66,6 +66,7 @@ public class DailyFlowTest {
             enterConcours();
             waitFor("!!document.querySelector('[data-act=start]')");
             assertWebViewInsideSystemBars();
+            waitFor("getComputedStyle(document.documentElement).colorScheme === (MathPing.prefersDark()?'dark':'light')");
             js("document.querySelector('#nav [data-go=library]').click(); document.querySelector('.topic-list summary').click(); document.querySelector('[data-paper=\"2026-I-A\"]').click()");
             waitFor("!!document.querySelector('.math-statement .mfrac') && !!document.querySelector('.problem math')");
             js("document.fonts.ready.then(()=>window.localMathFonts=[...document.fonts].some(f=>f.family.includes('KaTeX') && f.status==='loaded'))");
@@ -81,6 +82,14 @@ public class DailyFlowTest {
             waitFor("screen==='practice' && practice.session.item.id!==window.firstPracticeId && !historyDays[day]");
             js("document.querySelector('[data-act=board]').click()");
             waitFor("!!document.querySelector('canvas')");
+            if ("true".equals(InstrumentationRegistry.getArguments().getString("themeCycle"))) {
+                try {
+                    waitFor("getComputedStyle(document.documentElement).colorScheme==='dark'");
+                    setEmulatorNight("no");
+                    waitFor("getComputedStyle(document.documentElement).colorScheme==='light' && !!document.querySelector('canvas')");
+                } finally { setEmulatorNight("yes"); }
+                waitFor("getComputedStyle(document.documentElement).colorScheme==='dark' && !!document.querySelector('canvas')");
+            }
             assertWebViewInsideSystemBars();
             js("goBack(); goBack()");
             js("document.querySelector('[data-act=start]').click()");
@@ -144,9 +153,10 @@ public class DailyFlowTest {
             enterConcours();
             js("window.beforeReset=true; localStorage.clear(); location.reload()");
             waitFor("!window.beforeReset && document.readyState==='complete' && document.querySelectorAll('[data-course]').length===4 && Object.keys(historyDays).length===0");
-            js("document.querySelector('[data-course=seconde]').click()");
-            waitFor("course==='seconde' && exerciseFor(day).level==='seconde'");
-            js("document.querySelector('[data-go=stats]').click(); document.querySelector('[data-go=courses]').click(); document.querySelector('[data-course=geipi]').click()");
+            js("document.querySelector('[data-course=seconde]').click(); document.querySelector('.course-save').click()");
+            waitFor("interests.join('+')==='seconde' && exerciseFor(day).level==='seconde'");
+            js("document.querySelector('[data-go=stats]').click(); document.querySelector('[data-go=courses]').click(); document.querySelector('[data-course=geipi]').click(); document.querySelector('.course-save').click()");
+            waitFor("interests.join('+')==='seconde+geipi' && coursePool().size===1062");
             js("reservations[day]={id:'2021-I-16',round:1}; persistReservations(); document.querySelector('[data-act=start]').click()");
             js("document.querySelector('#form button').click()");
             waitFor("document.activeElement.id==='compare-title' && !historyDays[day]");
@@ -170,6 +180,12 @@ public class DailyFlowTest {
             js("localStorage.clear()");
             Reminder.prefs(c).edit().clear().commit();
             instrumentation.runOnMainSync(activity::finish);
+        }
+    }
+    private void setEmulatorNight(String mode) throws Exception {
+        try (java.io.InputStream result=new android.os.ParcelFileDescriptor.AutoCloseInputStream(
+                instrumentation.getUiAutomation().executeShellCommand("cmd uimode night "+mode))) {
+            while(result.read()!=-1) { /* Wait for the configuration command to finish. */ }
         }
     }
     private void assertWebViewInsideSystemBars() {
