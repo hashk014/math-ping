@@ -1,17 +1,22 @@
 // One snapshot keeps the question, answer, deck and counters consistent across restarts.
-const practice = JSON.parse(localStorage.getItem('practice-v1') || 'null') ||
-  {remaining:[], total:0, solved:0, session:null};
-// Extend an existing 1.2 deck without changing its current question or replaying old ones.
-if (!practice.hasAutomatismes) {
-  if(practice.remaining.length) {
-    for(const ex of Catalog.items.values()) if(!ex.archive) practice.remaining.push(ex.id);
+function loadPractice() {
+  const saved=JSON.parse(localStorage.getItem(courseKey('practice-v1')) || 'null');
+  if(!saved) return {remaining:[],total:0,solved:0,session:null,courseDeck:true};
+  if(course==='geipi' && !saved.courseDeck){
+    if(saved.remaining.length){
+      for(const ex of coursePool().values()){
+        if(ex.level || (!ex.archive && !saved.hasAutomatismes)) saved.remaining.push(ex.id);
+      }
+    }
+    saved.courseDeck=true;
+    localStorage.setItem(courseKey('practice-v1'),JSON.stringify(saved));
   }
-  practice.hasAutomatismes=true;
-  persistPractice();
+  return saved;
 }
+let practice=course?loadPractice():null;
 
 function persistPractice() {
-  localStorage.setItem('practice-v1', JSON.stringify(practice));
+  localStorage.setItem(courseKey('practice-v1'), JSON.stringify(practice));
 }
 function practicing() {
   return screen==='practice' || screen==='practiceResult';
@@ -19,11 +24,10 @@ function practicing() {
 function dealPractice() {
   const daily = exerciseFor(day).id;
   const previous = practice.session.item?.id;
-  let available = practice.remaining.filter(id=>id!==daily);
-  if (!available.length) {
-    practice.remaining = [...Catalog.items.keys()].filter(id=>id!==daily);
-    available = practice.remaining.filter(id=>id!==previous);
-  }
+  const fresh=!practice.remaining.length;
+  if(fresh) practice.remaining=[...coursePool().keys()];
+  let available=practice.remaining.filter(id=>id!==daily && (!fresh || id!==previous));
+  if(!available.length) available=practice.remaining;
   const id = available[Math.floor(Math.random()*available.length)];
   practice.remaining.splice(practice.remaining.indexOf(id),1);
   practice.session.item = {id, value:'', attempts:0, status:null};

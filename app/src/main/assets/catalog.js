@@ -21,19 +21,20 @@ const Catalog = (() => {
       }
     }
   }
-  function session(entries, history) {
-    const rounds=Object.values(entries).map(e=>e.round);
+  function session(entries, history, pool=items) {
+    const eligible=Object.entries(entries).filter(([,e])=>pool.has(e.id));
+    const rounds=eligible.map(([,e])=>e.round);
     let round=rounds.length ? Math.max(...rounds) : 1;
-    let current=Object.entries(entries).filter(([,e])=>e.round===round);
+    let current=eligible.filter(([,e])=>e.round===round);
     let done=new Set(current.filter(([d])=>history[d]).map(([,e])=>e.id));
-    if(done.size===items.size) {round++; current=[]; done=new Set();}
+    if(done.size===pool.size) {round++; current=[]; done=new Set();}
     return {round,current,done};
   }
-  function next(date,entries,history,seed,previews={}) {
+  function next(date,entries,history,seed,previews={},course=items) {
     if(entries[date]) return {...entries[date],date};
-    const {round,current}=session(entries,history);
+    const {round,current}=session(entries,history,course);
     const reserved=new Set(current.map(([,e])=>e.id));
-    const available=[...items.keys()].filter(id=>!reserved.has(id));
+    const available=[...course.keys()].filter(id=>!reserved.has(id));
     if(!available.length) {
       const [pending, item]=current.filter(([d])=>!history[d]).sort(([a],[b])=>a.localeCompare(b))[0];
       return {...item,date:pending};

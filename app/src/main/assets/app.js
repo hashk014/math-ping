@@ -1,6 +1,7 @@
 const $ = selector => document.querySelector(selector);
 const native = window.MathPing;
-let day = Core.key(new Date()), screen = 'home', reviewed = day, calendar = day.slice(0,7);
+let day = Core.key(new Date()), screen = course?'home':'courses', reviewed = day, calendar = day.slice(0,7);
+let dailyAfterChoice=false;
 let historyDays = {}, closeSheet = null, feedback = '', showConfirm = false;
 const dateText = (s, options) => Core.local(s).toLocaleDateString('fr-FR', options);
 const fullDate = s => dateText(s,{weekday:'long',day:'numeric',month:'long'});
@@ -47,8 +48,28 @@ function header(s) {
   return '<div class="wordmark"><img src="badge.webp" alt="">Math-Ping</div><span class="streak" role="img" aria-label="Série de '+s.streak+' jours">'+icon('fire',19)+' '+s.streak+'</span>';
 }
 function navigation() {
-  return [['home','today','Aujourd’hui'],['library','book','Annales'],['stats','stats','Statistiques']].map(([id,img,label])=>
+  return [['home','today','Aujourd’hui'],['library','book',course==='geipi'?'Annales':'Exercices'],['stats','stats','Statistiques']].map(([id,img,label])=>
     '<button data-go="'+id+'" '+(screen===id?'aria-current="page"':'')+'>'+icon(img,22)+'<span>'+label+'</span></button>').join('');
+}
+function coursePicker() {
+  const descriptions={
+    seconde:['½','Calcul, fonctions et géométrie'],
+    premiere:['Δ','Spécialité maths · Suites et dérivation'],
+    terminale:['∫','Spécialité maths · Analyse et probabilités'],
+    geipi:['π','Automatismes et annales du concours']
+  };
+  return '<h1>Choisis ton parcours</h1><p class="course-intro">Un défi par jour et des révisions à ton niveau.</p><div class="course-list">'+
+    Object.entries(Courses.labels).map(([id,label])=>'<button data-course="'+id+'" '+(course===id?'aria-current="true"':'')+'><span class="course-symbol" aria-hidden="true">'+descriptions[id][0]+'</span><span><b>'+esc(label)+'</b><small>'+descriptions[id][1]+'</small></span>'+icon(course===id?'check':'right',18)+'</button>').join('')+'</div>'+
+    (reservations[day] || legacyDate(day)?'<p class="note">Ton défi déjà commencé reste disponible. Le parcours choisi s’applique dès la prochaine question de révision libre.</p>':'');
+}
+function chooseCourse(id) {
+  if(!Courses.pools.has(id)) return;
+  localStorage.setItem('course-v1',id);
+  course=id;
+  practice=loadPractice();
+  previews=JSON.parse(localStorage.getItem(courseKey('annales-previews')) || '{}');
+  libraryYear=id==='geipi'?2026:'auto';libraryId=null;libraryTopic=null;
+  if(dailyAfterChoice){dailyAfterChoice=false;start();} else navTo('home');
 }
 function week() {
   const start = Core.ordinal(day)-(Core.local(day).getDay()+6)%7;
@@ -66,7 +87,7 @@ function home() {
   const dailyLabel=done?'Revoir mon défi':localStorage.getItem('draft:'+day)?'Reprendre le défi':'Commencer le défi';
   const mainAction=done?'practice':'start', secondAction=done?'start':'practice';
   return '<div class="page-date">'+cap(fullDate(day))+'</div><h1>'+(done?'Défi terminé !':'Le défi du jour')+'</h1>'+
-    '<article class="hero"><div class="figure" aria-hidden="true"></div><div class="hero-body"><p class="hero-topic">'+esc(ex.topic)+' · '+(ex.archive?'Annale '+ex.source.slice(0,4):'Automatisme')+'</p><h2>'+esc(ex.title)+'</h2>'+
+    '<article class="hero"><div class="figure" aria-hidden="true"></div><div class="hero-body"><p class="hero-topic">'+esc(ex.topic)+' · '+(ex.archive?'Annale '+ex.source.slice(0,4):esc(Courses.labels[ex.level || 'geipi']))+'</p><h2>'+esc(ex.title)+'</h2>'+
     '<button class="primary" data-act="'+mainAction+'">'+(done?practiceLabel:dailyLabel)+'</button>'+
     '<button class="quiet-action" data-act="'+secondAction+'">'+(done?dailyLabel:practiceLabel)+'</button></div></article>'+
     (previous?'<button class="quiet-action" data-act="resume">Reprendre le défi du '+dateText(previous,{day:'numeric',month:'long'})+'</button>':'')+week();
@@ -130,7 +151,7 @@ function result() {
 }
 function refreshUpdate() {
   const version=native?.updateVersion?.();
-  $('#app-update').hidden=!(version && screen==='home');
+  $('#app-update').hidden=!(version && (screen==='home' || screen==='courses'));
   if(version) $('#app-update-version').textContent='Math-Ping '+version+' · Téléchargée en Wi-Fi';
   const button=$('#update-action');
   if(!button) return;
@@ -146,10 +167,10 @@ function render() {
   const isTask=screen==='exercise'||screen==='result'||practicing();
   $('#header').innerHTML=isTask?'<button class="round" data-act="back" aria-label="Retour">'+icon('left',20)+'</button><b>'+(practicing()?'Révision libre · '+(practice.session.count+(screen==='practice'?1:0)):cap(fullDate(reviewed)))+'</b>'+((screen==='exercise' || screen==='practice') && !showConfirm?'<button class="scratch-shortcut" data-act="board" aria-label="Ouvrir le brouillon">'+icon('pen',18)+'<span>Brouillon</span></button>':'<span class="header-spacer"></span>'):header(Core.stats(historyDays,day));
   $('#header').className=isTask?'task-head':'';
-  $('#main').innerHTML=({home,library,stats:statsPage,exercise,result,practice:exercise,practiceResult}[screen])();
+  $('#main').innerHTML=({home,courses:coursePicker,library,stats:statsPage,exercise,result,practice:exercise,practiceResult}[screen])();
   if($('#update-prefs')) $('#update-prefs').open=!!updatesOpen;
   refreshUpdate();
-  $('#nav').hidden=isTask; $('#nav').innerHTML=isTask?'':navigation();
+  $('#nav').hidden=isTask || screen==='courses'; $('#nav').innerHTML=$('#nav').hidden?'':navigation();
   $('#main').classList.toggle('task',isTask);
   if(screen==='library' && $('#session-year')) $('#session-year').onchange=e=>{libraryTopic=null;libraryYear=e.target.value==='auto'?'auto':Number(e.target.value);render();};
   if(screen==='stats') {
@@ -199,7 +220,13 @@ function submit() {
   $('#main .feedback').textContent=feedback;
 }
 document.addEventListener('click',e=>{
+  const topic=e.target.closest('summary[data-topic]');
+  if(topic && !topic.nextElementSibling.childElementCount){
+    const rows=[...coursePool().values()].filter(ex=>ex.topic===topic.dataset.topic && (libraryYear==='auto'?!ex.archive:ex.year===libraryYear));
+    topic.nextElementSibling.innerHTML=libraryRows(rows);
+  }
   const btn=e.target.closest('button'); if(!btn || btn.disabled)return;
+  if(btn.dataset.course){chooseCourse(btn.dataset.course);return;}
   if(btn.dataset.source){openSource(btn.dataset.source);return;}
   if(btn.dataset.paper){libraryId=btn.dataset.paper;libraryTopic=Catalog.items.get(libraryId).topic;navTo('library');return;}
   if(btn.dataset.go){if(btn.dataset.go==='library')libraryId=null;navTo(btn.dataset.go);return;}
@@ -216,7 +243,7 @@ document.addEventListener('click',e=>{
     case 'start': returnPage='home';start();break;
     case 'resume': {const previous=unfinished();if(previous){returnPage='home';start(previous);}break;}
     case 'back': goBack();break;
-    case 'board': closeSheet=openBoard(practicing()?'free:'+practice.total:reviewed,()=>{closeSheet=null;document.querySelector('[data-act=board]')?.focus();});break;
+    case 'board': closeSheet=openBoard(practicing()?courseKey('free')+':'+practice.total:reviewed,()=>{closeSheet=null;document.querySelector('[data-act=board]')?.focus();});break;
     case 'ask-correction': showConfirm=true;render();window.scrollTo(0,0);document.querySelector('[data-act=reveal]').focus();break;
     case 'continue': showConfirm=false;render();document.querySelector('.assistance summary')?.focus();break;
     case 'reveal': finish('guided');break;
@@ -234,6 +261,10 @@ function goBack(){
     $('#form')?.scrollIntoView({block:'center'});
     return true;
   }
+  if(screen==='courses'){
+    if(!course) return false;
+    navTo('stats');return true;
+  }
   if(screen==='home') return false;
   navTo(screen==='result'?returnPage:'home');return true;
 }
@@ -242,7 +273,7 @@ function refreshDay(){
   if(now!==day){day=now;calendar=now.slice(0,7);loadHistory();if(screen!=='exercise' && screen!=='result' && !practicing())render();return;}
   loadHistory();if(!closeSheet && screen!=='exercise' && screen!=='practice')render();
 }
-function openDaily(){refreshDay();if(closeSheet)closeSheet();returnPage='home';start();}
+function openDaily(){refreshDay();if(closeSheet)closeSheet();returnPage='home';if(!course){dailyAfterChoice=true;return;}start();}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')goBack();});
 function animatePage(){

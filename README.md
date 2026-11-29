@@ -1,6 +1,6 @@
 # Math-Ping
 
-Un exercice de maths par jour pour préparer Geipi Polytech sur Android. Ouvre le défi, pose tes calculs sur le brouillon quadrillé et réponds à ton rythme.
+Un exercice de maths par jour sur Android, de la seconde au concours Geipi Polytech. Ouvre le défi, pose tes calculs sur le brouillon quadrillé et réponds à ton rythme.
 
 **[Télécharger Math-Ping pour Android](https://hashk014.github.io/math-ping/)** · [APK directe](https://github.com/hashk014/math-ping/releases/latest/download/Math-Ping.apk) · [Versions et empreintes SHA-256](https://github.com/hashk014/math-ping/releases)
 
@@ -8,7 +8,9 @@ Un exercice de maths par jour pour préparer Geipi Polytech sur Android. Ouvre l
 
 ## Dans l’application
 
-Chaque jour, Math-Ping propose une question du concours Geipi Polytech. L’application fonctionne hors ligne sur Android 8 ou ultérieur avec un WebView à jour. Le brouillon, les réponses et le calendrier sont enregistrés sur l’appareil.
+Au premier lancement, choisis Seconde, Première, Terminale ou Préparation concours Geipi Polytech. Chaque parcours contient **384 automatismes corrigés**. Les niveaux Première et Terminale ciblent la spécialité maths de la voie générale. Tu peux changer de parcours dans Statistiques et retrouver ta session de révision libre en revenant au parcours précédent. Le calendrier est commun et un défi déjà commencé conserve sa question. L’application fonctionne hors ligne sur Android 8 ou ultérieur avec un WebView à jour. [Programmes de mathématiques du lycée](https://eduscol.education.gouv.fr/5817/programmes-et-ressources-en-mathematiques-voie-gt)
+
+Le parcours concours inclut également les annales suivantes.
 
 | Session | Questions et sous-questions |
 | --- | ---: |
@@ -20,7 +22,7 @@ Chaque jour, Math-Ping propose une question du concours Geipi Polytech. L’appl
 | 2026 | 51 |
 | **Total** | **294** |
 
-La banque comprend aussi **96 automatismes originaux**, répartis en 24 méthodes avec quatre variantes chacune. Le défi du jour et la révision libre puisent dans les 390 questions. Les formules LaTeX utilisent KaTeX 0.19.1 et ses polices embarquées pour fonctionner hors ligne.
+Les trois parcours scolaires proposent chacun 16 familles de 24 énoncés numériques. Le parcours concours reprend les 96 automatismes d’origine et ajoute 12 familles de 24 énoncés. Avec les annales, cela donne 678 questions pour ce parcours. Les formules LaTeX utilisent KaTeX et ses polices embarquées.
 
 Les six sujets couvrent le QCM de maths et la spécialité pour les sessions qui les distinguent. Chaque fiche contient une consigne adaptée au téléphone, les données utiles, la référence, la page originale et un corrigé rédigé pour Math-Ping. Chaque corrigé commence par la méthode à réutiliser, la met en pratique avec les données de la question, puis donne la conclusion. Les repères qui introduisent plusieurs sous-questions comptent une fois par sous-question à résoudre. La bibliothèque permet de parcourir les sessions et de consulter leurs corrigés. [Annales et corrigés du concours](https://www.geipi-polytech.org/annales-du-concours-geipi-polytech/)
 

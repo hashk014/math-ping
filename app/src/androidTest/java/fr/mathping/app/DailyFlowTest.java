@@ -37,11 +37,16 @@ public class DailyFlowTest {
         }
         fail("État attendu : " + predicate + " / " + js("document.body.innerText"));
     }
+    private void enterConcours() throws Exception {
+        waitFor("document.readyState==='complete' && (!!document.querySelector('[data-course=geipi]') || !!document.querySelector('[data-act=start]'))");
+        js("document.querySelector('[data-course=geipi]')?.click()");
+    }
     @Test public void manualUpdateCheckReportsItsOutcomeAfterARecentCheck() throws Exception {
         Context context=instrumentation.getTargetContext();
         AppUpdates.prefs(context).edit().putLong("checked",System.currentTimeMillis()).commit();
         MainActivity activity=launch(context);
         try {
+            enterConcours();
             waitFor("!!document.querySelector('[data-go=stats]')");
             js("document.querySelector('[data-go=stats]').click(); document.querySelector('#update-prefs summary').click(); document.querySelector('#update-action').click()");
             android.net.ConnectivityManager manager=context.getSystemService(android.net.ConnectivityManager.class);
@@ -58,6 +63,7 @@ public class DailyFlowTest {
         Reminder.prefs(c).edit().clear().commit();
         MainActivity activity = launch(c);
         try {
+            enterConcours();
             waitFor("!!document.querySelector('[data-act=start]')");
             assertWebViewInsideSystemBars();
             js("document.querySelector('#nav [data-go=library]').click(); document.querySelector('.topic-list summary').click(); document.querySelector('[data-paper=\"2026-I-A\"]').click()");
@@ -135,9 +141,12 @@ public class DailyFlowTest {
         Reminder.prefs(c).edit().clear().commit();
         MainActivity activity=launch(c);
         try {
-            waitFor("!!document.querySelector('[data-act=start]')");
+            enterConcours();
             js("window.beforeReset=true; localStorage.clear(); location.reload()");
-            waitFor("!window.beforeReset && document.readyState==='complete' && !!document.querySelector('[data-act=start]') && Object.keys(historyDays).length===0");
+            waitFor("!window.beforeReset && document.readyState==='complete' && document.querySelectorAll('[data-course]').length===4 && Object.keys(historyDays).length===0");
+            js("document.querySelector('[data-course=seconde]').click()");
+            waitFor("course==='seconde' && exerciseFor(day).level==='seconde'");
+            js("document.querySelector('[data-go=stats]').click(); document.querySelector('[data-go=courses]').click(); document.querySelector('[data-course=geipi]').click()");
             js("reservations[day]={id:'2021-I-16',round:1}; persistReservations(); document.querySelector('[data-act=start]').click()");
             js("document.querySelector('#form button').click()");
             waitFor("document.activeElement.id==='compare-title' && !historyDays[day]");
