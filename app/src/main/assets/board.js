@@ -13,7 +13,13 @@ function dbValue(request) {
 }
 function openBoard(day,onClose) {
   const overlay=document.querySelector('#overlay');
-  overlay.innerHTML='<section class="sheet" role="dialog" aria-modal="true" aria-label="Brouillon vectoriel"><div class="sheet-head"><div><small>'+(day.startsWith('free:')?'Révision libre':day.split('-').reverse().join('.'))+'</small><h2>Mon brouillon</h2></div><button class="round" id="sheet-close" aria-label="Fermer le brouillon">'+icon('close')+'</button></div><div class="paper"><canvas aria-label="Dessiner avec un doigt, naviguer et zoomer avec deux doigts"></canvas><div class="zoom-tools"><button id="minus" aria-label="Dézoomer">−</button><button id="home-view" aria-label="Recentrer à 100 %">100 %</button><button id="plus" aria-label="Zoomer">+</button></div></div><div class="tools"><button id="ink" aria-label="Stylo bleu">'+icon('pen')+'</button><button id="orange" aria-label="Stylo orange"><i></i></button><button id="pan" aria-label="Déplacer le papier">✥</button><button id="rub" aria-label="Gomme">'+icon('eraser')+'</button><button id="undo" aria-label="Annuler">'+icon('undo')+'</button><button id="clear" aria-label="Effacer la feuille">'+icon('trash')+'</button></div><div id="board-note" role="status">Deux doigts pour déplacer et zoomer.</div></section>';
+  overlay.innerHTML='<section class="sheet" role="dialog" aria-modal="true" aria-label="Brouillon vectoriel"><div class="sheet-head"><h2>Mon brouillon</h2><div class="sheet-actions">'+
+    '<details id="more-tools" class="board-more"><summary>Outils</summary><div class="tool-menu">'+
+    '<div class="zoom-row"><button id="minus" aria-label="Dézoomer">−</button><button id="home-view" aria-label="Recentrer à 100 %">100 %</button><button id="plus" aria-label="Zoomer">+</button></div>'+
+    '<button id="orange">Stylo orange</button><button id="pan">Déplacer la feuille</button><button id="clear">Effacer la feuille</button><div id="wipe-confirm"></div></div></details>'+
+    '<button class="round" id="sheet-close" aria-label="Fermer le brouillon">'+icon('close')+'</button></div></div>'+
+    '<div class="paper"><canvas aria-label="Dessiner avec un doigt, naviguer et zoomer avec deux doigts"></canvas></div>'+
+    '<div class="tools"><button id="ink" aria-label="Stylo bleu">'+icon('pen')+'</button><button id="rub" aria-label="Gomme">'+icon('eraser')+'</button><button id="undo" aria-label="Annuler">'+icon('undo')+'</button></div><div id="board-note" role="status">Deux doigts pour déplacer et zoomer.</div></section>';
   const node=id=>overlay.querySelector('#'+id), canvas=overlay.querySelector('canvas'),ctx=canvas.getContext('2d');
   document.querySelector('#shell').inert=true;
   let view=PaperSpace.origin(),lines=[],active=null,gesture=null,mode='ink',backup=null;
@@ -103,6 +109,7 @@ function openBoard(day,onClose) {
   }
   canvas.onpointerdown=e=>{
     if(!ready || e.button>1)return;
+    node('more-tools').open=false;
     canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,pointer(e));
     if(pointers.size>1||mode==='pan'||e.button===1){
       if(active && (active.bounds[2]-active.bounds[0]>4 || active.bounds[3]-active.bounds[1]>4))finishLine();
@@ -135,15 +142,22 @@ function openBoard(day,onClose) {
   node('minus').onclick=()=>zoom(canvas.clientWidth/2,canvas.clientHeight/2,0.5);
   node('plus').onclick=()=>zoom(canvas.clientWidth/2,canvas.clientHeight/2,2);
   node('home-view').onclick=()=>{view=PaperSpace.origin();paint();saveView();};
-  for(const id of ['ink','orange','rub','pan'])node(id).onclick=()=>{mode=id;paint();};
+  for(const id of ['ink','orange','rub','pan'])node(id).onclick=()=>{
+    mode=id;
+    node('more-tools').open=false;
+    const hints={ink:'Deux doigts pour déplacer et zoomer.',orange:'Stylo orange · Deux doigts pour zoomer.',rub:'Gomme · Passe sur le trait à effacer.',pan:'Déplace la feuille avec un doigt.'};
+    node('board-note').textContent=hints[id];
+    if(id==='orange'||id==='pan')node('more-tools').querySelector('summary').focus();
+    paint();
+  };
   node('undo').onclick=()=>{
     if(backup){lines=backup;backup=null;persist(lines);}else if(lines.length){const removed=lines.pop();persist([],[removed.id]);}
     paint();
   };
   node('clear').onclick=()=>{
-    node('board-note').innerHTML='Effacer tous les tracés ? <button id="wipe">Effacer</button> <button id="keep">Garder</button>';
-    node('keep').onclick=()=>node('board-note').replaceChildren();
-    node('wipe').onclick=()=>{backup=lines;lines=[];persist([],backup.map(l=>l.id));node('board-note').replaceChildren();paint();};
+    node('wipe-confirm').innerHTML='Effacer tous les tracés ? <button id="wipe">Effacer</button> <button id="keep">Garder</button>';
+    node('keep').onclick=()=>node('wipe-confirm').replaceChildren();
+    node('wipe').onclick=()=>{backup=lines;lines=[];persist([],backup.map(l=>l.id));node('wipe-confirm').replaceChildren();node('more-tools').open=false;paint();};
   };
   const observer=new ResizeObserver(paint);observer.observe(canvas);
   async function init(){

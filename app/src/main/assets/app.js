@@ -44,10 +44,10 @@ function start(date=day) {
   navTo(historyDays[date] ? 'result' : 'exercise');
 }
 function header(s) {
-  return '<div class="wordmark"><img src="badge.webp" alt="">Math-Ping</div><button class="streak" data-go="stats" aria-label="Série de '+s.streak+' jours">'+icon('fire',19)+' '+s.streak+'</button>';
+  return '<div class="wordmark"><img src="badge.webp" alt="">Math-Ping</div><span class="streak" role="img" aria-label="Série de '+s.streak+' jours">'+icon('fire',19)+' '+s.streak+'</span>';
 }
 function navigation() {
-  return [['home','today','Aujourd’hui'],['library','book','Annales'],['stats','stats','Statistiques'],['reminders','bell','Rappels']].map(([id,img,label])=>
+  return [['home','today','Aujourd’hui'],['library','book','Annales'],['stats','stats','Statistiques']].map(([id,img,label])=>
     '<button data-go="'+id+'" '+(screen===id?'aria-current="page"':'')+'>'+icon(img,22)+'<span>'+label+'</span></button>').join('');
 }
 function week() {
@@ -58,16 +58,18 @@ function week() {
     if (done) count++;
     return '<div class="week-day '+(d===day?'current ':'')+(done?'done':'')+'" aria-label="'+fullDate(d)+(done?', terminé':'')+'"><span>'+['L','M','M','J','V','S','D'][i]+'</span><b>'+(done?icon('check',17):Number(d.slice(-2)))+'</b></div>';
   }).join('');
-  return '<section class="week"><div class="section-line"><h2>Ma semaine</h2><button class="text-btn" data-go="stats" aria-label="Ouvrir le calendrier">'+count+' / 7 '+icon('right',15)+'</button></div><div class="seven">'+items+'</div></section>';
+  return '<section class="week"><div class="section-line"><h2>Ma semaine</h2><small>'+count+' / 7</small></div><div class="seven">'+items+'</div></section>';
 }
 function home() {
-  const ex = exerciseFor(day), done=historyDays[day], conf=settings();
-  const active=conf.enabled && conf.permitted;
-  const previous=unfinished();
-  return '<div class="page-date">'+icon('calendar',15)+cap(fullDate(day))+'</div><h1>Le défi du jour</h1>'+
-    '<article class="hero"><div class="figure"><span class="figure-label">'+icon('mark',13)+(ex.archive?' Annale '+ex.source.slice(0,4):' Automatisme')+'</span><span class="figure-no">'+day.slice(8)+' / '+day.slice(5,7)+'</span></div><div class="hero-body"><div class="topic"><i></i>'+ex.topic+'</div><h2>'+ex.title+'</h2><div class="facts"><span>'+icon('calc',15)+'Sans calculatrice</span><span>'+icon('time',16)+'Sans chrono</span></div><button class="primary" data-act="start">'+(done?'Revoir mon défi':'Commencer le défi')+icon(done?'book':'arrow',19)+'</button></div></article>'+
-    (previous?'<button class="board-btn" data-act="resume">'+icon('pen',18)+'Reprendre le défi du '+dateText(previous,{day:'numeric',month:'long'})+icon('right',16)+'</button>':'')+
-    practiceEntry()+week()+progressCard()+'<button class="settings-row" data-go="reminders"><i>'+icon('bell',20)+'</i><span><strong>Rappel quotidien</strong><small>'+(active?'Vers '+Core.pad(conf.hour)+' h '+Core.pad(conf.minute):'Choisir mon heure')+'</small></span>'+icon('right',17)+'</button>';
+  const ex=exerciseFor(day), done=!!historyDays[day], previous=unfinished();
+  const practiceLabel=practice.session?'Reprendre ma session':'Révision libre';
+  const dailyLabel=done?'Revoir mon défi':localStorage.getItem('draft:'+day)?'Reprendre le défi':'Commencer le défi';
+  const mainAction=done?'practice':'start', secondAction=done?'start':'practice';
+  return '<div class="page-date">'+cap(fullDate(day))+'</div><h1>'+(done?'Défi terminé !':'Le défi du jour')+'</h1>'+
+    '<article class="hero"><div class="figure" aria-hidden="true"></div><div class="hero-body"><p class="hero-topic">'+esc(ex.topic)+' · '+(ex.archive?'Annale '+ex.source.slice(0,4):'Automatisme')+'</p><h2>'+esc(ex.title)+'</h2>'+
+    '<button class="primary" data-act="'+mainAction+'">'+(done?practiceLabel:dailyLabel)+'</button>'+
+    '<button class="quiet-action" data-act="'+secondAction+'">'+(done?dailyLabel:practiceLabel)+'</button></div></article>'+
+    (previous?'<button class="quiet-action" data-act="resume">Reprendre le défi du '+dateText(previous,{day:'numeric',month:'long'})+'</button>':'')+week();
 }
 function statsPage() {
   const s=Core.stats(historyDays,day), first=calendar+'-01', offset=(Core.local(first).getDay()+6)%7;
@@ -75,16 +77,20 @@ function statsPage() {
   const tiles = Array.from({length:offset},()=>'<i></i>');
   for(let n=1;n<=length;n++) {
     const d=calendar+'-'+Core.pad(n), item=historyDays[d];
+    if(!item && d!==day){tiles.push('<span class="date-cell">'+n+'</span>');continue;}
     tiles.push('<button class="date-cell '+(item?item.status:'')+' '+(d===day?'is-today':'')+'" '+(item?'data-review="'+d+'"':d===day?'data-act="start"':'disabled')+' aria-label="'+fullDate(d)+(item?(item.status==='solved'?', résolu':', avec corrigé'):'')+'">'+n+'</button>');
   }
   return '<div class="page-date">'+icon('stats',15)+'Mon entraînement</div><h1>Statistiques</h1><section class="streak-panel"><div class="flame">'+icon('fire',34)+'</div><div><span>Série actuelle</span><h2>'+s.streak+' jour'+(s.streak>1?'s':'')+'</h2></div></section>'+
     '<div class="numbers">'+[['trophy',s.best,'Record en jours'],['book',s.total,'Défis terminés'],['target',s.solved,'Résolus seul']].map(([i,v,t])=>'<div>'+icon(i,19)+'<b>'+v+'</b><small>'+t+'</small></div>').join('')+'</div>'+
     (practice.total?'<p class="session-count">Révision libre · '+practice.total+' question'+(practice.total>1?'s':'')+' travaillée'+(practice.total>1?'s':'')+', dont '+practice.solved+' sans aide</p>':'')+
-    '<section class="calendar"><div class="section-line"><h2>'+cap(dateText(first,{month:'long',year:'numeric'}))+'</h2><div><button class="round" data-month="-1" aria-label="Mois précédent">'+icon('left',17)+'</button><button class="round" data-month="1" aria-label="Mois suivant" '+(calendar>=day.slice(0,7)?'disabled':'')+'>'+icon('right',17)+'</button></div></div><div class="calendar-grid">'+['L','M','M','J','V','S','D'].map(n=>'<small>'+n+'</small>').join('')+tiles.join('')+'</div><div class="legend"><span><i></i>Résolu seul</span><span><i></i>Avec corrigé</span></div></section><p class="note">'+(s.total?'Touche un jour terminé pour retrouver son corrigé.':'Ton premier défi terminé apparaîtra dans le calendrier.')+'</p>';
+    '<section class="calendar"><div class="section-line"><h2>'+cap(dateText(first,{month:'long',year:'numeric'}))+'</h2><div><button class="round" data-month="-1" aria-label="Mois précédent">'+icon('left',17)+'</button><button class="round" data-month="1" aria-label="Mois suivant" '+(calendar>=day.slice(0,7)?'disabled':'')+'>'+icon('right',17)+'</button></div></div><div class="calendar-grid">'+['L','M','M','J','V','S','D'].map(n=>'<small>'+n+'</small>').join('')+tiles.join('')+'</div><div class="legend"><span><i></i>Résolu seul</span><span><i></i>Avec corrigé</span></div></section><p class="note">'+(s.total?'Touche un jour terminé pour retrouver son corrigé.':'Ton premier défi terminé apparaîtra dans le calendrier.')+'</p>'+progressCard()+reminders();
 }
 function reminders() {
   const conf=settings(), enabled=conf.enabled && conf.permitted;
-  return '<div class="page-date">'+icon('clock',15)+'Mon rythme</div><h1>Rappels</h1><section class="reminder-art"><div class="bell-art">'+icon('bell',44)+'</div><h2>Le ping du jour</h2><p>Un ping quotidien, puis des relances si tu as encore une question à terminer.</p></section><div class="prefs"><div><label id="remind-label">Rappel quotidien</label><button id="toggle" role="switch" aria-labelledby="remind-label" aria-checked="'+enabled+'" class="switch"><i></i></button></div><div><label for="hour">Heure du rappel</label><input id="hour" type="time" value="'+Core.pad(conf.hour)+':'+Core.pad(conf.minute)+'"></div></div><p class="note">'+(conf.enabled&&!conf.permitted?'Les notifications sont bloquées dans Android. Touche le bouton pour les autoriser.':'Le premier ping arrive vers l’heure choisie. Si le défi reste à faire, deux relances sont prévues 1 h et 2 h 30 plus tard, jusqu’à 22 h, heure locale.')+'</p>';
+  const hour=Core.pad(conf.hour)+':'+Core.pad(conf.minute);
+  return '<details id="reminder-prefs" class="fold"><summary>'+icon('bell',18)+'Rappel quotidien <small>'+(enabled?hour:'Désactivé')+'</small></summary>'+
+    '<div class="prefs"><div><label id="remind-label">Recevoir un rappel</label><button id="toggle" role="switch" aria-labelledby="remind-label" aria-checked="'+enabled+'" class="switch"><i></i></button></div><div><label for="hour">Heure du rappel</label><input id="hour" type="time" value="'+hour+'"></div></div>'+
+    '<p class="note">'+(conf.enabled&&!conf.permitted?'Les notifications sont bloquées dans Android. Touche le bouton pour les autoriser.':'Si le défi reste à faire, tu seras relancé 1 h et 2 h 30 plus tard, jusqu’à 22 h.')+'</p></details>';
 }
 function changeReminder(enabled,hour,minute) {
   if(native) native.configure(enabled,hour,minute);
@@ -92,20 +98,21 @@ function changeReminder(enabled,hour,minute) {
 }
 function questionBlock(ex) {
   const tag=ex.id?(ex.archive?ex.year:'Automatisme')+' · '+ex.ref+' · '+ex.topic:ex.topic;
-  return '<div class="topic"><i></i>'+esc(tag)+'</div><h1 class="exercise-title">'+esc(ex.title)+'</h1><section class="problem"><p>'+mathText(ex.lead)+'</p>'+(ex.formula?'<div class="formula">'+mathText(ex.formula)+'</div>':'')+figure(ex)+questionHeading(ex.ask)+'</section>'+originalPage(ex);
+  return '<div class="topic"><i></i>'+esc(tag)+'</div><h1 class="exercise-title">'+esc(ex.title)+'</h1><section class="problem"><p>'+mathText(ex.lead)+'</p>'+(ex.formula?'<div class="formula">'+mathText(ex.formula)+'</div>':'')+figure(ex)+questionHeading(ex.ask)+'</section>';
 }
 function exercise() {
   const ex=currentExercise(), d=draft();
   const input=answerInput(ex,d);
   if(ex.mode==='written' && d.comparing)return questionBlock(ex)+'<section class="written-review"><h2>Ta réponse</h2><p>'+esc(d.value)+'</p></section>'+correction(ex)+'<button class="primary" data-act="self-solved">Mon raisonnement est correct '+icon('check',18)+'</button><button class="plain" data-act="reveal">Terminer avec le corrigé</button>';
-  return questionBlock(ex)+'<button class="board-btn" data-act="board">'+icon('pen',19)+'Ouvrir le brouillon'+icon('right',15)+'</button><form id="form">'+input+'<p class="feedback" role="status">'+esc(feedback)+'</p><button class="primary" type="submit">'+(ex.mode==='written'?'Comparer au corrigé':'Vérifier ma réponse')+icon('check',19)+'</button></form>'+
-    (showConfirm?'<div class="reveal"><strong>Terminer avec le corrigé ?</strong><p>'+(practicing()?'Cette question comptera comme travaillée avec aide dans ta session.':'La journée comptera dans ta série comme un défi travaillé avec aide.')+'</p><button class="primary" data-act="reveal">Lire le corrigé</button><button class="plain" data-act="continue">Continuer à chercher</button></div>':'<button class="plain" data-act="ask-correction">'+icon('book',17)+'Voir le corrigé</button>');
+  if(showConfirm)return '<section class="reveal"><h1>Voir le corrigé ?</h1><p>'+(practicing()?'Cette question comptera comme travaillée avec aide.':'Ce défi comptera dans ta série comme travaillé avec aide.')+'</p><button class="primary" data-act="reveal">Lire le corrigé</button><button class="quiet-action" data-act="continue">Continuer à chercher</button></section>';
+  return questionBlock(ex)+'<form id="form">'+input+'<p class="feedback" role="status">'+esc(feedback)+'</p><button class="primary" type="submit">'+(ex.mode==='written'?'Comparer au corrigé':'Vérifier')+'</button></form>'+
+    '<details class="fold assistance"><summary>Aide et documents</summary><button class="assist-action" data-act="ask-correction">Voir le corrigé</button>'+sourceLink(ex)+'</details>';
 }
 let returnPage='home';
 function result() {
   const ex=exerciseFor(reviewed), item=historyDays[reviewed], solved=item.status==='solved';
-  return '<div class="result-banner '+(solved?'success':'guided')+'">'+icon(solved?'check':'book',21)+'<b>'+(solved?'Défi résolu !':'Défi travaillé avec le corrigé')+'</b></div>'+questionBlock(ex)+
-    (localStorage.getItem('writing:'+reviewed)?'<section class="written-review"><h2>Ta réponse</h2><p>'+esc(localStorage.getItem('writing:'+reviewed))+'</p></section>':'')+correction(ex)+'<p class="note">'+(ex.archive?'Sujet · Geipi Polytech ':'')+esc(ex.source)+'</p>'+practiceEntry()+'<button class="primary" data-go="stats">Voir mes statistiques'+icon('stats',18)+'</button>';
+  return '<div class="result-banner '+(solved?'success':'guided')+'">'+icon(solved?'check':'book',21)+'<b>'+(solved?'Défi résolu !':'Défi travaillé avec le corrigé')+'</b></div>'+
+    (localStorage.getItem('writing:'+reviewed)?'<section class="written-review"><h2>Ta réponse</h2><p>'+esc(localStorage.getItem('writing:'+reviewed))+'</p></section>':'')+correction(ex)+'<p class="note">'+(ex.archive?'Sujet · Geipi Polytech ':'')+esc(ex.source)+'</p>'+reviewPrompt(ex)+'<button class="primary" data-go="'+returnPage+'">'+(returnPage==='stats'?'Retour au calendrier':'Terminer')+'</button>';
 }
 function refreshUpdate() {
   const version=screen==='home' ? native?.updateVersion?.() : '';
@@ -113,22 +120,30 @@ function refreshUpdate() {
   if(version) $('#app-update-version').textContent='Math-Ping '+version+' · Téléchargée en Wi-Fi';
 }
 function render() {
+  const reminderOpen=screen==='stats' && $('#reminder-prefs')?.open;
   refreshUpdate();
   const isTask=screen==='exercise'||screen==='result'||practicing();
-  $('#header').innerHTML=isTask?'<button class="round" data-act="back" aria-label="Retour">'+icon('left',20)+'</button><b>'+(practicing()?'Révision libre · '+(practice.session.count+(screen==='practice'?1:0)):cap(fullDate(reviewed)))+'</b><span class="header-spacer"></span>':header(Core.stats(historyDays,day));
+  $('#header').innerHTML=isTask?'<button class="round" data-act="back" aria-label="Retour">'+icon('left',20)+'</button><b>'+(practicing()?'Révision libre · '+(practice.session.count+(screen==='practice'?1:0)):cap(fullDate(reviewed)))+'</b>'+((screen==='exercise' || screen==='practice') && !showConfirm?'<button class="scratch-shortcut" data-act="board" aria-label="Ouvrir le brouillon">'+icon('pen',18)+'<span>Brouillon</span></button>':'<span class="header-spacer"></span>'):header(Core.stats(historyDays,day));
   $('#header').className=isTask?'task-head':'';
-  $('#main').innerHTML=({home,library,stats:statsPage,reminders,exercise,result,practice:exercise,practiceResult}[screen])();
+  $('#main').innerHTML=({home,library,stats:statsPage,exercise,result,practice:exercise,practiceResult}[screen])();
   $('#nav').hidden=isTask; $('#nav').innerHTML=isTask?'':navigation();
   $('#main').classList.toggle('task',isTask);
-  if(screen==='library' && $('#session-year')) $('#session-year').onchange=e=>{libraryYear=e.target.value==='auto'?'auto':Number(e.target.value);render();};
-  if(screen==='reminders') {
+  if(screen==='library' && $('#session-year')) $('#session-year').onchange=e=>{libraryTopic=null;libraryYear=e.target.value==='auto'?'auto':Number(e.target.value);render();};
+  if(screen==='stats') {
+    $('#reminder-prefs').open=!!reminderOpen;
     $('#toggle').onclick=()=>{const c=settings();changeReminder(!(c.enabled&&c.permitted),c.hour,c.minute);};
     $('#hour').onchange=e=>{if(!e.target.value)return;const [h,m]=e.target.value.split(':').map(Number);changeReminder(settings().enabled,h,m);};
   }
   if((screen==='exercise' || screen==='practice') && $('#form')) {
-    const field=$('#answer');
-    if(field) field.oninput=()=>{saveDraft({...draft(),value:field.value});$('#main .feedback').textContent='';};
-    else document.querySelectorAll('input[name=option]').forEach(r=>r.onchange=()=>{const value=r.type==='checkbox'?[...document.querySelectorAll('input[name=option]:checked')].map(n=>n.value).join(''):r.value;saveDraft({...draft(),value});$('#main .feedback').textContent='';});
+    const field=$('#answer'), verify=$('#form [type=submit]');
+    verify.disabled=!draft().value.trim();
+    const updateAnswer=value=>{
+      saveDraft({...draft(),value});
+      verify.disabled=!value.trim();
+      $('#main .feedback').textContent='';
+    };
+    if(field) field.oninput=()=>updateAnswer(field.value);
+    else document.querySelectorAll('input[name=option]').forEach(r=>r.onchange=()=>{const value=r.type==='checkbox'?[...document.querySelectorAll('input[name=option]:checked')].map(n=>n.value).join(''):r.value;updateAnswer(value);});
     $('#form').onsubmit=e=>{e.preventDefault();submit();};
   }
 }
@@ -156,11 +171,10 @@ function submit() {
 document.addEventListener('click',e=>{
   const btn=e.target.closest('button'); if(!btn || btn.disabled)return;
   if(btn.dataset.source){openSource(btn.dataset.source);return;}
-  if(btn.dataset.paper){libraryId=btn.dataset.paper;navTo('library');return;}
+  if(btn.dataset.paper){libraryId=btn.dataset.paper;libraryTopic=Catalog.items.get(libraryId).topic;navTo('library');return;}
   if(btn.dataset.go){if(btn.dataset.go==='library')libraryId=null;navTo(btn.dataset.go);return;}
   if(btn.dataset.review){reviewed=btn.dataset.review;returnPage='stats';navTo('result');return;}
   if(btn.dataset.month){const d=Core.local(calendar+'-01');d.setMonth(d.getMonth()+Number(btn.dataset.month));calendar=Core.key(d).slice(0,7);render();return;}
-  if(btn.dataset.key){const f=$('#answer');f.setRangeText(btn.dataset.key,f.selectionStart,f.selectionEnd,'end');f.dispatchEvent(new Event('input'));f.focus();return;}
   switch(btn.dataset.act){
     case 'install-update': native?.installReadyUpdate?.();break;
     case 'library-back': libraryId=null;navTo('library');break;
@@ -172,14 +186,17 @@ document.addEventListener('click',e=>{
     case 'resume': {const previous=unfinished();if(previous){returnPage='home';start(previous);}break;}
     case 'back': goBack();break;
     case 'board': closeSheet=openBoard(practicing()?'free:'+practice.total:reviewed,()=>{closeSheet=null;document.querySelector('[data-act=board]')?.focus();});break;
-    case 'ask-correction': showConfirm=true;render();document.querySelector('.reveal').scrollIntoView({block:'center'});break;
-    case 'continue': showConfirm=false;render();break;
+    case 'ask-correction': showConfirm=true;render();window.scrollTo(0,0);document.querySelector('[data-act=reveal]').focus();break;
+    case 'continue': showConfirm=false;render();document.querySelector('.assistance summary')?.focus();break;
     case 'reveal': finish('guided');break;
   }
 });
 function goBack(){
+  const moreTools=$('#more-tools');
+  if(moreTools?.open){moreTools.open=false;moreTools.querySelector('summary').focus();return true;}
   if(closeSheet){closeSheet();return true;}
   if(screen==='library' && libraryId){libraryId=null;navTo('library');return true;}
+  if(showConfirm){showConfirm=false;render();return true;}
   if(screen==='home') return false;
   navTo(screen==='result'?returnPage:'home');return true;
 }

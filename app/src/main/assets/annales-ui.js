@@ -1,7 +1,7 @@
 const reservations=JSON.parse(localStorage.getItem('annales-dates-v2') || '{}');
 let deckSeed=localStorage.getItem('annales-seed');
 if(!deckSeed){deckSeed=String(crypto.getRandomValues(new Uint32Array(1))[0]);localStorage.setItem('annales-seed',deckSeed);}
-let libraryYear=2026, libraryId=null;
+let libraryYear=2026, libraryId=null, libraryTopic=null;
 function persistReservations(){localStorage.setItem('annales-dates-v2',JSON.stringify(reservations));}
 function importLegacy(history) {
   const mapped=['2021-I-2','2025-III-3','2022-III-5',null,null,null,null,'2024-VI-A','2025-IV-B','2026-II-3','2022-III-2','2023-I-B'];
@@ -42,24 +42,32 @@ function reserve(date){
 }
 function progressCard(){
   const {round,done}=Catalog.session(reservations,historyDays);
-  return '<button class="collection-progress" data-go="library"><div><span>Mon parcours</span><strong>'+done.size+' / '+Catalog.items.size+'</strong></div><progress value="'+done.size+'" max="'+Catalog.items.size+'"></progress><small>Tour '+round+' · Annales et automatismes</small></button>';
+  return '<section class="collection-progress"><div><span>Mon parcours</span><strong>'+done.size+' / '+Catalog.items.size+'</strong></div><progress value="'+done.size+'" max="'+Catalog.items.size+'"></progress><small>Tour '+round+' · Annales et automatismes</small></section>';
 }
 function library(){
   const all=[...Catalog.items.values()];
   if(libraryId){
     const ex=Catalog.items.get(libraryId);
     return '<button data-act="library-back" class="text-btn">'+icon('left',15)+(ex.archive?' Session '+ex.year:' Automatismes')+'</button>'+questionBlock(ex)+reviewOptions(ex)+
-      '<details class="model"><summary>Consulter le corrigé</summary>'+correction(ex)+'</details>';
+      '<details class="model"><summary>Consulter le corrigé</summary>'+correction(ex)+'</details>'+sourceLink(ex);
   }
   const done=new Set(Object.entries(reservations).filter(([d])=>historyDays[d]).map(([,r])=>r.id));
   const rows=all.filter(ex=>libraryYear==='auto'?!ex.archive:ex.year===libraryYear);
-  return '<div class="page-date">'+icon('book',16)+'Bibliothèque</div><h1>Annales et automatismes</h1><label for="session-year">Collection</label><select id="session-year">'+[2026,2025,2024,2023,2022,2021].map(y=>'<option '+(y===libraryYear?'selected':'')+'>'+y+'</option>').join('')+'<option value="auto" '+(libraryYear==='auto'?'selected':'')+'>Automatismes Math-Ping</option></select>'+
-    '<div class="section-line"><h2>'+rows.length+' questions</h2><small>'+rows.filter(e=>done.has(e.id)).length+' terminées</small></div><div class="archive-list">'+rows.map(ex=>'<button data-paper="'+ex.id+'"><b>'+ex.ref+'</b><span>'+mathText(ex.ask)+'</span>'+icon(done.has(ex.id)?'check':'right',15)+'</button>').join('')+'</div>';
+  const groups=new Map();
+  for(const ex of rows){
+    if(!groups.has(ex.topic)) groups.set(ex.topic,[]);
+    groups.get(ex.topic).push(ex);
+  }
+  const topics=[...groups].map(([topic,items])=>'<details name="topics" class="fold topic-list" '+(topic===libraryTopic?'open':'')+'><summary>'+esc(topic)+'<small>'+items.length+'</small></summary><div class="archive-list">'+items.map(ex=>'<button data-paper="'+ex.id+'"><b>'+ex.ref+'</b><span>'+mathText(ex.ask)+'</span>'+icon(done.has(ex.id)?'check':'right',15)+'</button>').join('')+'</div></details>').join('');
+  return '<h1>Annales</h1><label for="session-year">Collection</label><select id="session-year">'+[2026,2025,2024,2023,2022,2021].map(y=>'<option '+(y===libraryYear?'selected':'')+'>'+y+'</option>').join('')+'<option value="auto" '+(libraryYear==='auto'?'selected':'')+'>Automatismes Math-Ping</option></select>'+
+    '<div class="section-line"><h2>Par thème</h2><small>'+rows.filter(e=>done.has(e.id)).length+' / '+rows.length+' terminées</small></div>'+topics;
 }
-function originalPage(ex){
+function sourceLink(ex){
   if(!ex.archive || !ex.id)return '';
-  const src='papers/'+ex.year+'-'+ex.page+'.webp';
-  return '<details class="source-page"><summary>'+icon('book',16)+'Sujet original · page '+ex.page+'</summary><button type="button" data-source="'+src+'" aria-label="Agrandir la page originale"><img loading="lazy" src="'+src+'" alt="Page '+ex.page+' du sujet '+ex.year+', question '+ex.ref+'"></button></details>';
+  return '<button class="assist-action" data-source="papers/'+ex.year+'-'+ex.page+'.webp">'+icon('book',16)+' Sujet original · page '+ex.page+'</button>';
+}
+function reviewPrompt(ex){
+  return '<details class="fold"><summary>Revoir l’énoncé</summary>'+questionBlock(ex)+reviewOptions(ex)+sourceLink(ex)+'</details>';
 }
 function figure(ex){
   const map={'2022-III-8':'graphs','2024-I-1-b':'iteration'};
@@ -92,5 +100,5 @@ function answerInput(ex,d){
       return '<label><input type="'+(multi?'checkbox':'radio')+'" name="option" value="'+esc(v)+'" '+((multi?d.value.includes(v):d.value===v)?'checked':'')+'><span>'+(multi?v+' · ':'')+mathText(c)+'</span></label>';
     }).join('')+'</fieldset>';
   }
-  return '<label class="answer-label" for="answer">Ta réponse</label><input id="answer" value="'+esc(d.value)+'" maxlength="90" autocomplete="off" placeholder="Un nombre ou une fraction"><div class="keys">'+['−','/'].map(k=>'<button type="button" data-key="'+k+'">'+k+'</button>').join('')+'</div>';
+  return '<label class="answer-label" for="answer">Ta réponse</label><input id="answer" value="'+esc(d.value)+'" maxlength="90" autocomplete="off" placeholder="Un nombre ou une fraction">';
 }

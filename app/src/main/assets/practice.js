@@ -45,16 +45,10 @@ function finishPractice(status) {
   }
   navTo('practiceResult');
 }
-function practiceEntry() {
-  const label=practice.session?'Reprendre ma session':'Révision libre';
-  return '<button class="settings-row practice-entry" data-act="practice"><i>'+icon('book',20)+'</i><span><strong>'+label+'</strong><small>Enchaîner les questions à mon rythme</small></span>'+icon('right',17)+'</button>';
-}
 function practiceResult() {
   const {item,count,solved}=practice.session;
   const ex=Catalog.items.get(item.id), alone=item.status==='solved';
   return '<div class="result-banner '+(alone?'success':'guided')+'">'+icon(alone?'check':'book',20)+'<b>'+(alone?'Question résolue !':'Question travaillée avec aide')+'</b></div>'+
     '<p class="session-count">'+count+' question'+(count>1?'s':'')+' dans cette session · '+solved+' sans aide</p>'+
-    '<button class="primary" data-act="practice-next">Question suivante'+icon('arrow',19)+'</button>'+
-    '<button class="plain" data-act="practice-end">Terminer ma session</button>'+questionBlock(ex)+
-    (ex.mode==='written' && item.value?'<section class="written-review"><h2>Ta réponse</h2><p>'+esc(item.value)+'</p></section>':'')+correction(ex);
+    (ex.mode==='written' && item.value?'<section class="written-review"><h2>Ta réponse</h2><p>'+esc(item.value)+'</p></section>':'')+correction(ex)+reviewPrompt(ex)+'<button class="primary" data-act="practice-next">Question suivante</button><button class="quiet-action" data-act="practice-end">Terminer ma session</button>';
 }

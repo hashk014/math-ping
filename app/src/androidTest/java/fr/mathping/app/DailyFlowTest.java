@@ -44,14 +44,14 @@ public class DailyFlowTest {
         try {
             waitFor("!!document.querySelector('[data-act=start]')");
             assertWebViewInsideSystemBars();
-            js("document.querySelector('#nav [data-go=library]').click(); document.querySelector('[data-paper=\"2026-I-A\"]').click()");
+            js("document.querySelector('#nav [data-go=library]').click(); document.querySelector('.topic-list summary').click(); document.querySelector('[data-paper=\"2026-I-A\"]').click()");
             waitFor("!!document.querySelector('.math-statement .mfrac') && !!document.querySelector('.problem math')");
             js("document.fonts.ready.then(()=>window.localMathFonts=[...document.fonts].some(f=>f.family.includes('KaTeX') && f.status==='loaded'))");
             waitFor("window.localMathFonts===true");
             js("document.querySelector('#nav [data-go=home]').click()");
             js("document.querySelector('[data-act=practice]').click()");
             waitFor("screen==='practice' && !!document.querySelector('#form')");
-            js("window.firstPracticeId=practice.session.item.id; document.querySelector('[data-act=ask-correction]').click(); document.querySelector('[data-act=reveal]').click()");
+            js("window.firstPracticeId=practice.session.item.id; document.querySelector('.assistance summary').click(); document.querySelector('[data-act=ask-correction]').click(); document.querySelector('[data-act=reveal]').click()");
             waitFor("screen==='practiceResult' && !!document.querySelector('.solution')");
             js("document.querySelector('[data-act=practice-next]').click()");
             waitFor("screen==='practice' && practice.session.item.id!==window.firstPracticeId && !historyDays[day]");
@@ -83,7 +83,7 @@ public class DailyFlowTest {
             instrumentation.runOnMainSync(() -> Reminder.deliver(c,daily,time.plusHours(1)));
             assertEquals(1,Reminder.prefs(c).getInt("pingStage",-1));
             awaitTitle(manager,"Ton défi t’attend encore");
-            js("document.querySelector('[data-act=ask-correction]').click(); document.querySelector('[data-act=reveal]').click()");
+            js("document.querySelector('.assistance summary').click(); document.querySelector('[data-act=ask-correction]').click(); document.querySelector('[data-act=reveal]').click()");
             waitFor("!!document.querySelector('.solution')");
             awaitNotification(manager, false);
             assertTrue(Reminder.prefs(c).contains("day:" + LocalDate.now()));
@@ -91,7 +91,7 @@ public class DailyFlowTest {
             instrumentation.runOnMainSync(() -> Reminder.deliver(c,daily,time.plusMinutes(150)));
             awaitNotification(manager,false);
             assertEquals(1,Reminder.prefs(c).getInt("pingStage",-1));
-            js("document.querySelector('main [data-go=stats]').click()");
+            js("document.querySelector('main [data-go=home]').click(); document.querySelector('#nav [data-go=stats]').click()");
             waitFor("document.querySelectorAll('.date-cell.guided').length === 1");
             instrumentation.runOnMainSync(activity::finish);
             instrumentation.waitForIdleSync();
