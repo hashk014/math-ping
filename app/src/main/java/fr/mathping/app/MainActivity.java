@@ -156,6 +156,12 @@ public final class MainActivity extends Activity {
     private final class Bridge {
         private final SharedPreferences prefs = Reminder.prefs(MainActivity.this);
         @JavascriptInterface public String updateVersion() { return AppUpdates.ready(MainActivity.this); }
+        @JavascriptInterface public void checkForUpdate() {
+            AppUpdates.checkNow(MainActivity.this, status -> runOnUiThread(() -> {
+                if (ready && !isDestroyed() && !isFinishing())
+                    web.evaluateJavascript("window.manualUpdateFinished?.("+JSONObject.quote(status)+")",null);
+            }));
+        }
         @JavascriptInterface public void installReadyUpdate() { runOnUiThread(MainActivity.this::installUpdate); }
         @JavascriptInterface public String history() {
             JSONObject all = new JSONObject();

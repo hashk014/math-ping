@@ -2,7 +2,7 @@ const Catalog = (() => {
   const items = new Map();
   function add(year, groups) {
     for (const {page,topic,title,lead,items: rows} of groups) {
-      for (const [ref,ask,key,reason,options] of rows) {
+      for (const [ref,ask,key,method,reason,options] of rows) {
         const id = year+'-'+ref;
         if (items.has(id)) throw Error('Référence en double '+id);
         let mode='written', answer=key, choices;
@@ -16,7 +16,7 @@ const Catalog = (() => {
             mode='letters';
           } else mode='choice';
         }
-        items.set(id,{id,year,page,ref,topic,title,lead,ask,mode,answer,choices,steps:[reason],
+        items.set(id,{id,year,page,ref,topic,title,lead,ask,mode,answer,choices,steps:[method,reason],
           archive:true,source:year+' · '+ref+' · p. '+page});
       }
     }

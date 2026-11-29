@@ -33,6 +33,7 @@ import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 
 final class AppUpdates {
     static final String RELEASES = "https://github.com/hashk014/math-ping/releases/";
@@ -87,8 +88,17 @@ final class AppUpdates {
     }
 
     static void checkAsync(Context context, BooleanSupplier stopped, Runnable finished) {
+        enqueue(context, stopped, false, outcome -> { if (finished!=null) finished.run(); });
+    }
+
+    static void checkNow(Context context, Consumer<String> finished) {
+        enqueue(context, () -> false, true, finished);
+    }
+
+    private static void enqueue(Context context, BooleanSupplier stopped, boolean manual, Consumer<String> finished) {
         Context c = context.getApplicationContext();
         WORK.execute(() -> {
+            String outcome="error";
             try {
                 long now = System.currentTimeMillis();
                 SharedPreferences store = prefs(c);
@@ -98,19 +108,20 @@ final class AppUpdates {
                     store.edit().remove(READY).apply();
                 }
                 long last = store.getLong("checked",0);
-                if (stopped.getAsBoolean() || (now>=last && now-last<CHECK_INTERVAL)
-                    || (now>=failedAt && now-failedAt<60000)) return;
+                boolean recent=(now>=last && now-last<CHECK_INTERVAL) || (now>=failedAt && now-failedAt<60000);
+                if (stopped.getAsBoolean() || (!manual && recent)) return;
                 Network network = wifi(c);
-                if (network==null) return;
+                if (network==null) { outcome="wifi"; return; }
                 // Every request, including CDN redirects, uses this particular network's sockets.
                 // Losing Wi-Fi cannot restart a transfer using mobile data.
                 check(c,address -> open(network,address),stopped);
                 if (!stopped.getAsBoolean()) store.edit().putLong("checked",now).apply();
+                outcome=ready(c).isEmpty() ? "current" : "ready";
             } catch (IOException | JSONException e) {
                 failedAt = System.currentTimeMillis();
                 Log.i("MathPingUpdate","Vérification différée",e);
             } finally {
-                if (finished!=null) finished.run();
+                finished.accept(outcome);
             }
         });
     }

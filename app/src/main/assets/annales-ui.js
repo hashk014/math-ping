@@ -85,7 +85,10 @@ function openSource(path){
 }
 function correction(ex){
   const answer=ex.mode==='letters'?[...ex.answer].map(letter=>letter+' · '+ex.choices[letter.charCodeAt(0)-65]).join(' / '):ex.answer;
-  return '<div class="solution"><span>Réponse</span><strong>'+mathText(answer)+'</strong></div><section class="steps"><h2>Le raisonnement</h2><p>'+ex.steps.map(mathText).join('</p><p>')+'</p></section>';
+  const [method,...application]=ex.steps;
+  return '<section class="steps"><h2>La méthode</h2><p class="method-start">'+mathText(method)+'</p>'+
+    '<h3>Dans cet exercice</h3>'+application.map(step=>'<p>'+mathText(step)+'</p>').join('')+
+    '<div class="solution"><span>Conclusion</span><strong>'+mathText(answer)+'</strong></div></section>';
 }
 function reviewOptions(ex){
   if(!ex.choices || ex.choices[0]==='Vrai')return '';

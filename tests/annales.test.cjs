@@ -10,6 +10,10 @@ test('every numbered answerable item has its own source, prompt and worked corre
   const all=[...Catalog.items.values()].filter(ex=>ex.archive);
   assert.deepEqual(counts,counts.map((_,i)=>all.filter(ex=>ex.year===2021+i).length));
   assert.equal(all.length,294);
+  for(const ex of Catalog.items.values()){
+    assert.ok(ex.steps.length>=2 && ex.steps.every(step=>step.trim()),ex.id);
+    assert.notEqual(ex.steps[0],ex.steps[1],ex.id);
+  }
   for(const ex of all){
     assert.ok(ex.ask && ex.lead && ex.steps[0].trim() && ex.page>=2 && ex.page<=5,ex.id);
     if(ex.mode==='letters') for(const letter of ex.answer) assert.ok(ex.choices[letter.charCodeAt(0)-65],ex.id);

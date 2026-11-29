@@ -71,6 +71,15 @@ function home() {
     '<button class="quiet-action" data-act="'+secondAction+'">'+(done?dailyLabel:practiceLabel)+'</button></div></article>'+
     (previous?'<button class="quiet-action" data-act="resume">Reprendre le défi du '+dateText(previous,{day:'numeric',month:'long'})+'</button>':'')+week();
 }
+let manualUpdateStatus='';
+function updateSettings() {
+  if(!native?.checkForUpdate) return '';
+  return '<details id="update-prefs" class="fold"><summary>Mises à jour</summary><p id="update-status" class="note" role="status"></p><button id="update-action" class="assist-action"></button></details>';
+}
+function manualUpdateFinished(status) {
+  manualUpdateStatus=status;
+  refreshUpdate();
+}
 function statsPage() {
   const s=Core.stats(historyDays,day), first=calendar+'-01', offset=(Core.local(first).getDay()+6)%7;
   const length = new Date(Number(calendar.slice(0,4)),Number(calendar.slice(5)),0).getDate();
@@ -83,7 +92,7 @@ function statsPage() {
   return '<div class="page-date">'+icon('stats',15)+'Mon entraînement</div><h1>Statistiques</h1><section class="streak-panel"><div class="flame">'+icon('fire',34)+'</div><div><span>Série actuelle</span><h2>'+s.streak+' jour'+(s.streak>1?'s':'')+'</h2></div></section>'+
     '<div class="numbers">'+[['trophy',s.best,'Record en jours'],['book',s.total,'Défis terminés'],['target',s.solved,'Résolus seul']].map(([i,v,t])=>'<div>'+icon(i,19)+'<b>'+v+'</b><small>'+t+'</small></div>').join('')+'</div>'+
     (practice.total?'<p class="session-count">Révision libre · '+practice.total+' question'+(practice.total>1?'s':'')+' travaillée'+(practice.total>1?'s':'')+', dont '+practice.solved+' sans aide</p>':'')+
-    '<section class="calendar"><div class="section-line"><h2>'+cap(dateText(first,{month:'long',year:'numeric'}))+'</h2><div><button class="round" data-month="-1" aria-label="Mois précédent">'+icon('left',17)+'</button><button class="round" data-month="1" aria-label="Mois suivant" '+(calendar>=day.slice(0,7)?'disabled':'')+'>'+icon('right',17)+'</button></div></div><div class="calendar-grid">'+['L','M','M','J','V','S','D'].map(n=>'<small>'+n+'</small>').join('')+tiles.join('')+'</div><div class="legend"><span><i></i>Résolu seul</span><span><i></i>Avec corrigé</span></div></section><p class="note">'+(s.total?'Touche un jour terminé pour retrouver son corrigé.':'Ton premier défi terminé apparaîtra dans le calendrier.')+'</p>'+progressCard()+reminders();
+    '<section class="calendar"><div class="section-line"><h2>'+cap(dateText(first,{month:'long',year:'numeric'}))+'</h2><div><button class="round" data-month="-1" aria-label="Mois précédent">'+icon('left',17)+'</button><button class="round" data-month="1" aria-label="Mois suivant" '+(calendar>=day.slice(0,7)?'disabled':'')+'>'+icon('right',17)+'</button></div></div><div class="calendar-grid">'+['L','M','M','J','V','S','D'].map(n=>'<small>'+n+'</small>').join('')+tiles.join('')+'</div><div class="legend"><span><i></i>Résolu seul</span><span><i></i>Avec corrigé</span></div></section><p class="note">'+(s.total?'Touche un jour terminé pour retrouver son corrigé.':'Ton premier défi terminé apparaîtra dans le calendrier.')+'</p>'+progressCard()+reminders()+updateSettings();
 }
 function reminders() {
   const conf=settings(), enabled=conf.enabled && conf.permitted;
@@ -115,17 +124,26 @@ function result() {
     (localStorage.getItem('writing:'+reviewed)?'<section class="written-review"><h2>Ta réponse</h2><p>'+esc(localStorage.getItem('writing:'+reviewed))+'</p></section>':'')+correction(ex)+'<p class="note">'+(ex.archive?'Sujet · Geipi Polytech ':'')+esc(ex.source)+'</p>'+reviewPrompt(ex)+'<button class="primary" data-go="'+returnPage+'">'+(returnPage==='stats'?'Retour au calendrier':'Terminer')+'</button>';
 }
 function refreshUpdate() {
-  const version=screen==='home' ? native?.updateVersion?.() : '';
-  $('#app-update').hidden=!version;
+  const version=native?.updateVersion?.();
+  $('#app-update').hidden=!(version && screen==='home');
   if(version) $('#app-update-version').textContent='Math-Ping '+version+' · Téléchargée en Wi-Fi';
+  const button=$('#update-action');
+  if(!button) return;
+  const messages={checking:'Recherche en cours sur le Wi-Fi…',current:'Tu as la dernière version.',wifi:'Connecte-toi à un réseau Wi-Fi avec accès à Internet, puis réessaie.',error:'La vérification a échoué. Tu peux réessayer.'};
+  $('#update-status').textContent=version?'Math-Ping '+version+' est prête à installer.':messages[manualUpdateStatus] || 'La recherche et le téléchargement utilisent le Wi-Fi.';
+  button.dataset.act=version?'install-update':'check-update';
+  button.textContent=version?'Installer la mise à jour':'Vérifier maintenant';
+  button.disabled=!version && manualUpdateStatus==='checking';
 }
 function render() {
   const reminderOpen=screen==='stats' && $('#reminder-prefs')?.open;
-  refreshUpdate();
+  const updatesOpen=screen==='stats' && $('#update-prefs')?.open;
   const isTask=screen==='exercise'||screen==='result'||practicing();
   $('#header').innerHTML=isTask?'<button class="round" data-act="back" aria-label="Retour">'+icon('left',20)+'</button><b>'+(practicing()?'Révision libre · '+(practice.session.count+(screen==='practice'?1:0)):cap(fullDate(reviewed)))+'</b>'+((screen==='exercise' || screen==='practice') && !showConfirm?'<button class="scratch-shortcut" data-act="board" aria-label="Ouvrir le brouillon">'+icon('pen',18)+'<span>Brouillon</span></button>':'<span class="header-spacer"></span>'):header(Core.stats(historyDays,day));
   $('#header').className=isTask?'task-head':'';
   $('#main').innerHTML=({home,library,stats:statsPage,exercise,result,practice:exercise,practiceResult}[screen])();
+  if($('#update-prefs')) $('#update-prefs').open=!!updatesOpen;
+  refreshUpdate();
   $('#nav').hidden=isTask; $('#nav').innerHTML=isTask?'':navigation();
   $('#main').classList.toggle('task',isTask);
   if(screen==='library' && $('#session-year')) $('#session-year').onchange=e=>{libraryTopic=null;libraryYear=e.target.value==='auto'?'auto':Number(e.target.value);render();};
@@ -176,6 +194,7 @@ document.addEventListener('click',e=>{
   if(btn.dataset.review){reviewed=btn.dataset.review;returnPage='stats';navTo('result');return;}
   if(btn.dataset.month){const d=Core.local(calendar+'-01');d.setMonth(d.getMonth()+Number(btn.dataset.month));calendar=Core.key(d).slice(0,7);render();return;}
   switch(btn.dataset.act){
+    case 'check-update': manualUpdateStatus='checking';refreshUpdate();native.checkForUpdate();break;
     case 'install-update': native?.installReadyUpdate?.();break;
     case 'library-back': libraryId=null;navTo('library');break;
     case 'practice': startPractice();break;

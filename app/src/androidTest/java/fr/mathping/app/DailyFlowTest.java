@@ -37,6 +37,22 @@ public class DailyFlowTest {
         }
         fail("État attendu : " + predicate + " / " + js("document.body.innerText"));
     }
+    @Test public void manualUpdateCheckReportsItsOutcomeAfterARecentCheck() throws Exception {
+        Context context=instrumentation.getTargetContext();
+        AppUpdates.prefs(context).edit().putLong("checked",System.currentTimeMillis()).commit();
+        MainActivity activity=launch(context);
+        try {
+            waitFor("!!document.querySelector('[data-go=stats]')");
+            js("document.querySelector('[data-go=stats]').click(); document.querySelector('#update-prefs summary').click(); document.querySelector('#update-action').click()");
+            android.net.ConnectivityManager manager=context.getSystemService(android.net.ConnectivityManager.class);
+            if (!AppUpdates.usableWifi(manager.getNetworkCapabilities(manager.getActiveNetwork()))) {
+                waitFor("manualUpdateStatus==='wifi' && !document.querySelector('#update-action').disabled && document.querySelector('#update-status').innerText.includes('Connecte-toi')");
+            } else {
+                waitFor("['current','ready','error'].includes(manualUpdateStatus)");
+            }
+        } finally { instrumentation.runOnMainSync(activity::finish); }
+    }
+
     @Test public void dailyQuestionScratchpadHistoryAndNotification() throws Exception {
         Context c = instrumentation.getTargetContext();
         Reminder.prefs(c).edit().clear().commit();
@@ -48,6 +64,8 @@ public class DailyFlowTest {
             waitFor("!!document.querySelector('.math-statement .mfrac') && !!document.querySelector('.problem math')");
             js("document.fonts.ready.then(()=>window.localMathFonts=[...document.fonts].some(f=>f.family.includes('KaTeX') && f.status==='loaded'))");
             waitFor("window.localMathFonts===true");
+            js("document.querySelector('.model summary').click()");
+            waitFor("document.querySelector('.method-start').innerText.includes('conjugué') && document.querySelector('.steps').lastElementChild.classList.contains('solution')");
             js("document.querySelector('#nav [data-go=home]').click()");
             js("document.querySelector('[data-act=practice]').click()");
             waitFor("screen==='practice' && !!document.querySelector('#form')");
