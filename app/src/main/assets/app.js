@@ -111,10 +111,15 @@ function questionBlock(ex) {
 }
 function exercise() {
   const ex=currentExercise(), d=draft();
-  const input=answerInput(ex,d);
-  if(ex.mode==='written' && d.comparing)return questionBlock(ex)+'<section class="written-review"><h2>Ta réponse</h2><p>'+esc(d.value)+'</p></section>'+correction(ex)+'<button class="primary" data-act="self-solved">Mon raisonnement est correct '+icon('check',18)+'</button><button class="plain" data-act="reveal">Terminer avec le corrigé</button>';
+  if(ex.mode==='written' && d.comparing){
+    return '<h1 id="compare-title" class="exercise-title" tabindex="-1">Compare ton raisonnement</h1>'+
+      (d.value.trim()?'<section class="written-review"><h2>Ta réponse</h2><p>'+esc(d.value)+'</p></section>':'<p class="note">Tu peux rouvrir ton brouillon pour relire tes calculs.</p>')+
+      correction(ex)+reviewPrompt(ex)+'<h2>Avais-tu justifié le résultat ?</h2>'+
+      '<p class="note">Une autre méthode peut aussi être correcte.</p><p class="feedback" role="status">'+esc(feedback)+'</p>'+
+      '<button class="primary" data-act="self-solved">Oui, j’avais justifié ma réponse</button><button class="plain" data-act="reveal">J’ai eu besoin du corrigé</button>';
+  }
   if(showConfirm)return '<section class="reveal"><h1>Voir le corrigé ?</h1><p>'+(practicing()?'Cette question comptera comme travaillée avec aide.':'Ce défi comptera dans ta série comme travaillé avec aide.')+'</p><button class="primary" data-act="reveal">Lire le corrigé</button><button class="quiet-action" data-act="continue">Continuer à chercher</button></section>';
-  return questionBlock(ex)+'<form id="form">'+input+'<p class="feedback" role="status">'+esc(feedback)+'</p><button class="primary" type="submit">'+(ex.mode==='written'?'Comparer au corrigé':'Vérifier')+'</button></form>'+
+  return questionBlock(ex)+'<form id="form">'+answerInput(ex,d)+'<p class="feedback" role="status">'+esc(feedback)+'</p><button class="primary" type="submit">'+(ex.mode==='written'?'Comparer au corrigé':'Vérifier')+'</button></form>'+
     '<details class="fold assistance"><summary>Aide et documents</summary><button class="assist-action" data-act="ask-correction">Voir le corrigé</button>'+sourceLink(ex)+'</details>';
 }
 let returnPage='home';
@@ -154,10 +159,11 @@ function render() {
   }
   if((screen==='exercise' || screen==='practice') && $('#form')) {
     const field=$('#answer'), verify=$('#form [type=submit]');
-    verify.disabled=!draft().value.trim();
+    const requiresAnswer=currentExercise().mode!=='written';
+    verify.disabled=requiresAnswer && !draft().value.trim();
     const updateAnswer=value=>{
       saveDraft({...draft(),value});
-      verify.disabled=!value.trim();
+      verify.disabled=requiresAnswer && !value.trim();
       $('#main .feedback').textContent='';
     };
     if(field) field.oninput=()=>updateAnswer(field.value);
@@ -176,8 +182,14 @@ function finish(status) {
 }
 function submit() {
   const ex=currentExercise(), d=draft();
+  if(ex.mode==='written'){
+    saveDraft({...d,value:$('#answer').value,attempts:d.attempts+1,comparing:true});
+    document.activeElement?.blur();
+    navTo(screen);
+    $('#compare-title').focus({preventScroll:true});
+    return;
+  }
   if(!d.value.trim()) feedback='Saisis ou choisis une réponse pour vérifier.';
-  else if(ex.mode==='written'){saveDraft({...d,attempts:d.attempts+1,comparing:true});render();animatePage();return;}
   else if(!ex.choices && !Core.ratio(d.value)) feedback='Écris un nombre, par exemple −2 ou 3/4.';
   else {
     d.attempts++; saveDraft(d);
@@ -216,6 +228,12 @@ function goBack(){
   if(closeSheet){closeSheet();return true;}
   if(screen==='library' && libraryId){libraryId=null;navTo('library');return true;}
   if(showConfirm){showConfirm=false;render();return true;}
+  if((screen==='exercise' || screen==='practice') && draft().comparing){
+    saveDraft({...draft(),comparing:false});
+    navTo(screen);
+    $('#form')?.scrollIntoView({block:'center'});
+    return true;
+  }
   if(screen==='home') return false;
   navTo(screen==='result'?returnPage:'home');return true;
 }

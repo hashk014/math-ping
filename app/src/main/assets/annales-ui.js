@@ -95,7 +95,7 @@ function reviewOptions(ex){
   return '<ol type="A" class="review-options">'+ex.choices.map(c=>'<li>'+mathText(c)+'</li>').join('')+'</ol>';
 }
 function answerInput(ex,d){
-  if(ex.mode==='written')return '<label class="answer-label" for="answer">Ton raisonnement</label><textarea id="answer" rows="4" placeholder="Écris ta réponse ou résume tes calculs.">'+esc(d.value)+'</textarea>';
+  if(ex.mode==='written')return '<label class="answer-label" for="answer">Ton raisonnement</label><textarea id="answer" rows="4" aria-describedby="written-hint" placeholder="Écris ta réponse ou résume tes calculs.">'+esc(d.value)+'</textarea><p id="written-hint" class="note">Si tu as travaillé au brouillon, tu peux comparer directement.</p>';
   if(ex.choices){
     const multi=ex.mode==='letters';
     return '<fieldset class="choices"><legend>'+(multi?'Sélectionne toutes les réponses justes':'Ta réponse')+'</legend>'+ex.choices.map((c,i)=>{

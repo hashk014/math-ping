@@ -130,6 +130,39 @@ public class DailyFlowTest {
         });
         return a;
     }
+    @Test public void writtenComparisonKeepsTheDraftAndRecordsOnlyTheChosenOutcome() throws Exception {
+        Context c=instrumentation.getTargetContext();
+        Reminder.prefs(c).edit().clear().commit();
+        MainActivity activity=launch(c);
+        try {
+            waitFor("!!document.querySelector('[data-act=start]')");
+            js("window.beforeReset=true; localStorage.clear(); location.reload()");
+            waitFor("!window.beforeReset && document.readyState==='complete' && !!document.querySelector('[data-act=start]') && Object.keys(historyDays).length===0");
+            js("reservations[day]={id:'2021-I-16',round:1}; persistReservations(); document.querySelector('[data-act=start]').click()");
+            js("document.querySelector('#form button').click()");
+            waitFor("document.activeElement.id==='compare-title' && !historyDays[day]");
+            js("document.querySelector('[data-act=board]').click()");
+            waitFor("!!document.querySelector('canvas')");
+            js("goBack(); document.querySelector('[data-act=back]').click()");
+            waitFor("screen==='exercise' && document.querySelector('textarea')?.value===''");
+            js("document.querySelector('textarea').value='Arrivée moins départ'; document.querySelector('textarea').dispatchEvent(new Event('input')); document.querySelector('#form button').click()");
+            waitFor("document.querySelector('.written-review p')?.textContent==='Arrivée moins départ'");
+            js("goBack()");
+            waitFor("document.querySelector('textarea')?.value==='Arrivée moins départ'");
+            js("document.querySelector('#form button').click(); document.querySelector('[data-act=self-solved]').click()");
+            waitFor("screen==='result' && historyDays[day].status==='solved' && document.querySelector('.written-review p')?.textContent==='Arrivée moins départ'");
+            js("document.querySelector('main [data-go=home]').click(); practice.remaining=['2026-I-2']; document.querySelector('[data-act=practice]').click(); document.querySelector('#form button').click()");
+            waitFor("screen==='practice' && !!document.querySelector('#compare-title') && practice.total===0");
+            js("document.querySelector('[data-act=reveal]').click()");
+            waitFor("screen==='practiceResult' && practice.total===1 && practice.solved===0");
+            js("document.querySelector('[data-act=practice-next]').click()");
+            waitFor("screen==='practice' && !!document.querySelector('#form')");
+        } finally {
+            js("localStorage.clear()");
+            Reminder.prefs(c).edit().clear().commit();
+            instrumentation.runOnMainSync(activity::finish);
+        }
+    }
     private void assertWebViewInsideSystemBars() {
         if (android.os.Build.VERSION.SDK_INT < 30) return;
         instrumentation.runOnMainSync(() -> {
