@@ -3,19 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Math-Ping – Automatismes de maths au lycée et Geipi Polytech | APK Android</title>
-  <meta name="description" content="Révise les maths en seconde, première, terminale ou pour Geipi Polytech. Chaque parcours propose 384 automatismes corrigés hors ligne. Télécharge l’APK gratuite.">
+  <title>Math-Ping | Exercices de maths au lycée et annales Geipi Polytech</title>
+  <meta name="description" content="Un défi de maths par jour sur Android. Révise de la seconde à la terminale et prépare Geipi Polytech avec des exercices corrigés, un brouillon tactile et les annales.">
   <link rel="canonical" href="https://hashk014.github.io/math-ping/">
   <link rel="sitemap" type="application/xml" href="./sitemap.xml">
-  <meta name="theme-color" content="#f7f8fc">
+  <meta name="theme-color" content="#fbfcf8">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:site_name" content="Math-Ping">
-  <meta property="og:title" content="Math-Ping – Un défi de maths par jour à ton niveau">
-  <meta property="og:description" content="384 automatismes par parcours, de la seconde au concours Geipi Polytech, avec un corrigé et un brouillon tactile. Téléchargement gratuit sur Android.">
+  <meta property="og:title" content="Math-Ping | Un défi de maths par jour">
+  <meta property="og:description" content="Essaie les exercices corrigés du lycée et les annales Geipi Polytech, puis continue hors ligne avec l’appli Android gratuite.">
   <meta property="og:url" content="https://hashk014.github.io/math-ping/">
   <meta property="og:image" content="https://hashk014.github.io/math-ping/assets/ping.jpg">
-  <meta property="og:image:alt" content="Ping, le manchot en papier de Math-Ping, avec son crayon vert.">
+  <meta property="og:image:alt" content="Ping, le manchot en papier de Math-Ping, et son crayon sur une feuille quadrillée.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./assets/ping-icon.webp" type="image/webp">
   <link rel="stylesheet" href="./page.css">
@@ -27,34 +27,90 @@
     "inLanguage": "fr",
     "url": "https://hashk014.github.io/math-ping/",
     "image": "https://hashk014.github.io/math-ping/assets/ping.jpg",
+    "screenshot": [
+      "https://hashk014.github.io/math-ping/assets/defi-du-jour.webp",
+      "https://hashk014.github.io/math-ping/assets/brouillon-quadrille.webp",
+      "https://hashk014.github.io/math-ping/assets/suivi-des-defis.webp"
+    ],
     "operatingSystem": "Android 8 ou ultérieur",
     "applicationCategory": "EducationalApplication",
-    "description": "Quatre parcours avec chacun 384 automatismes corrigés. Le parcours Geipi Polytech inclut également 294 questions d’annales.",
+    "description": "Exercices de maths hors ligne pour le lycée et le concours Geipi Polytech, avec défi quotidien, corrigés, brouillon tactile et suivi des révisions.",
     "downloadUrl": "https://github.com/hashk014/math-ping/releases/latest/download/Math-Ping.apk",
     "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}
   }
   </script>
 </head>
 <body>
-  <header class="brand"><img src="./assets/ping-icon.webp" alt="" width="42" height="42">Math-Ping</header>
-  <main>
-    <section aria-labelledby="headline">
-      <h1 id="headline">Un défi de maths par jour.</h1>
-      <p class="intro">Combine les parcours de seconde, première, terminale et préparation <strong>Geipi Polytech</strong>. Chaque jour, une question est tirée au sort dans ta sélection. Chaque parcours contient 384 automatismes corrigés et le concours ajoute 294 questions d’annales. Révise hors ligne, en thème clair ou sombre.</p>
-      <div class="download-options">
-      <div>
-      <a class="download" href="https://github.com/hashk014/math-ping/releases/latest/download/Math-Ping.apk">Télécharger l’APK Android</a>
-      <p class="compat">Gratuit · Android 8 ou ultérieur</p>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="mast">
+    <a class="wordmark" href="./"><img src="./assets/ping-icon.webp" width="38" height="38" alt="">Math-Ping</a>
+    <nav aria-label="Menu principal"><a href="#appli">L’appli</a><a href="#parcours">Les exercices</a><a class="nav-install" href="#telecharger">Installer</a></nav>
+  </header>
+  <main id="contenu">
+    <section class="hero" aria-labelledby="titre">
+      <div class="hero-copy">
+        <h1 id="titre">Un défi de maths par jour.</h1>
+        <p>Révise les maths à ton rythme, de la seconde au concours Geipi Polytech. Une question, un brouillon pour chercher, un corrigé pour comprendre.</p>
+        <div class="hero-actions"><a class="button" href="https://github.com/hashk014/math-ping/releases/latest/download/Math-Ping.apk"><span aria-hidden="true">↓</span> Télécharger pour Android</a><a class="text-link" href="#parcours">Essayer un exercice</a></div>
+        <p class="fine">Gratuit · Hors ligne · Android 8 et plus</p>
       </div>
-      <figure class="phone-download"><img src="./assets/apk-qr.png" width="147" height="147" alt="QR code de téléchargement direct de l’APK Math-Ping"><figcaption>Scanner avec ton téléphone</figcaption></figure>
-      </div>
-      <details>
-        <summary>Comment installer l’application&nbsp;?</summary>
-        <p>Sur ton téléphone, télécharge puis ouvre <strong>Math-Ping.apk</strong>. Si Android te le demande, autorise ton navigateur à installer cette application, puis touche <strong>Installer</strong>. Si Math-Ping est déjà installé, ouvre la nouvelle APK pour conserver ta progression. À partir de la version 1.4, les prochaines mises à jour seront téléchargées en Wi-Fi et proposées sur l’accueil.</p>
-      </details>
+      <picture class="cover">
+        <source type="image/webp" srcset="./assets/ping-640.webp 640w, ./assets/ping-1200.webp 1200w" sizes="(max-width: 740px) 94vw, 51vw">
+        <img src="./assets/ping.jpg" alt="Ping, le manchot en papier, son crayon vert sous l’aile, sur un cahier quadrillé bleu." width="1200" height="800" fetchpriority="high">
+      </picture>
     </section>
-    <img class="mascot" src="./assets/ping.jpg" alt="Ping, un manchot en origami, tient son crayon sur une feuille quadrillée bleue." width="1200" height="800">
+
+    <section class="section" id="appli" aria-labelledby="appli-titre">
+      <h2 id="appli-titre">Dans l’appli</h2>
+      <div class="gallery">
+        <figure>
+          <a class="screen sky" href="./assets/defi-du-jour.webp" aria-label="Agrandir la capture du défi du jour"><img src="./assets/defi-du-jour.webp" alt="L’accueil avec le défi du jour, la révision libre et la semaine en cours." width="720" height="1520" loading="lazy"></a>
+          <figcaption><h3>Ton défi du jour</h3><p>Une question est tirée au sort parmi tes parcours. Tu peux la reprendre plus tard, même après minuit. En révision libre, enchaîne les exercices à ton rythme.</p></figcaption>
+        </figure>
+        <figure>
+          <a class="screen mint" href="./assets/brouillon-quadrille.webp" aria-label="Agrandir la capture du brouillon"><img src="./assets/brouillon-quadrille.webp" alt="Une parabole tracée sur le brouillon quadrillé, avec les outils stylo, gomme et annulation." width="720" height="1520" loading="lazy"></a>
+          <figcaption><h3>Une feuille pour chercher</h3><p>Écris au doigt ou au stylet, zoome à deux doigts et gomme un trait si besoin. Chaque exercice garde son brouillon.</p></figcaption>
+        </figure>
+        <figure>
+          <a class="screen lilac" href="./assets/suivi-des-defis.webp" aria-label="Agrandir la capture des statistiques"><img src="./assets/suivi-des-defis.webp" alt="Les statistiques montrent la série en cours, les défis résolus seul et le calendrier." width="720" height="1520" loading="lazy"></a>
+          <figcaption><h3>Tes progrès au fil des jours</h3><p>Retrouve ta série et ton record. Touche un jour du calendrier pour revoir son corrigé. Les statistiques distinguent les réponses sans aide et la révision libre.</p></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section courses" id="parcours" aria-labelledby="parcours-titre">
+      <div class="courses-photo"><img src="./assets/cahier-de-maths.webp" width="960" height="640" loading="lazy" alt="Un cahier de maths ouvert, un crayon bleu et une équerre sur une table jaune."></div>
+      <div>
+        <h2 id="parcours-titre">Les exercices corrigés</h2>
+        <p>Essaie deux exercices de ton niveau ici. Dans l’appli, tu peux combiner les quatre parcours. Chacun propose 384 automatismes.</p>
+        <nav aria-label="Exercices par parcours"><ul class="subjects">
+          <li><a href="./exercices-maths-seconde/"><span class="symbol mint" aria-hidden="true">½</span><span>Maths en seconde<small>Fractions et pourcentages</small></span></a></li>
+          <li><a href="./exercices-maths-premiere/"><span class="symbol sky" aria-hidden="true">Δ</span><span>Spécialité maths en première<small>Second degré et dérivation</small></span></a></li>
+          <li><a href="./exercices-maths-terminale/"><span class="symbol lilac" aria-hidden="true">∫</span><span>Spécialité maths en terminale<small>Logarithmes et probabilités</small></span></a></li>
+          <li><a href="./annales-maths-geipi-polytech/"><span class="symbol lemon" aria-hidden="true">π</span><span>Concours Geipi Polytech<small>Annales de maths et calcul mental</small></span></a></li>
+        </ul></nav>
+      </div>
+    </section>
+
+    <section class="section questions" aria-labelledby="revision-titre">
+      <h2 id="revision-titre">Réviser avec Math-Ping</h2>
+      <div class="folds">
+        <details open><summary>Comment vérifier ma réponse ?</summary><p>L’appli vérifie les nombres, les fractions, les vrai/faux et les QCM. Pour une démonstration, écris ton raisonnement et compare-le au corrigé. Tu y retrouves la méthode, le calcul et la conclusion.</p></details>
+        <details><summary>Où trouver les annales Geipi Polytech ?</summary><p>Choisis le parcours concours et ouvre la bibliothèque. Elle regroupe 294 questions et sous-questions des six sessions de 2021 à 2026, avec la page du sujet original et un corrigé. Tu peux les consulter librement.</p><p><a href="./annales-maths-geipi-polytech/">Essayer une question du concours 2026</a></p></details>
+        <details><summary>Puis-je choisir l’heure du rappel ?</summary><p>Oui. Dans Statistiques, active le rappel quotidien et choisis ton heure. Si le défi reste à faire, l’appli prévoit deux relances, après 1 h et 2 h 30, jusqu’à 22 h.</p></details>
+        <details><summary>Puis-je réviser hors ligne et en mode sombre ?</summary><p>Les exercices, les corrigés et le brouillon fonctionnent hors ligne après installation. L’appli suit le thème clair ou sombre du téléphone. Tu peux couper les sons dans Statistiques. Les confettis respectent le réglage de réduction des animations.</p><p><a href="./accueil-nuit.png">Voir l’accueil en mode sombre</a></p></details>
+      </div>
+    </section>
+
+    <section class="install" id="telecharger" aria-labelledby="installation-titre">
+      <div><h2 id="installation-titre">Installer Math-Ping sur Android</h2>
+        <p>Télécharge l’APK sur ton téléphone, ouvre le fichier et touche <strong>Installer</strong>. Si Android te le demande, autorise ton navigateur à installer l’application.</p>
+        <a class="button" href="https://github.com/hashk014/math-ping/releases/latest/download/Math-Ping.apk"><span aria-hidden="true">↓</span> Télécharger l’APK gratuite</a>
+        <details><summary>Comment mettre l’appli à jour ?</summary><p>Installe la nouvelle APK par-dessus l’ancienne pour garder ta progression. Les mises à jour se téléchargent en Wi-Fi et l’accueil te propose de les installer. Tu peux aussi lancer une vérification dans Statistiques.</p></details>
+      </div>
+      <figure class="qr"><img src="./assets/apk-qr.png" width="147" height="147" alt="QR code du téléchargement de Math-Ping pour Android" loading="lazy"><figcaption>Scanner avec ton téléphone</figcaption></figure>
+    </section>
   </main>
-  <footer><span>Application indépendante de préparation au concours.</span><a href="https://github.com/hashk014/math-ping">Code source sur GitHub</a></footer>
+  <footer><span>Math-Ping · Application indépendante de Geipi Polytech</span><a href="https://github.com/hashk014/math-ping">Code source</a></footer>
 </body>
 </html>
